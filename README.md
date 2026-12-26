@@ -8,6 +8,8 @@ It's a simulation. Andoni Iraola is real, but he didn't write any of this, and i
 
 `phone/index.html` is a version that runs as a claude.ai artifact, published with `data/briefing.json` beside it as `briefing.json`. It needs the `sample` capability with `webSearch`, and uses the viewer's own Claude account instead of an API key.
 
+`phone/group.html` is the shared version for a few friends, published the same way as its own artifact. It also needs the `db` capability. People from outside the owner's organization must be invited as Editors to write in it. Only **Ask Gaffer** uses Claude.
+
 ## Run it on a computer
 
 Needs Node 20 or later.
