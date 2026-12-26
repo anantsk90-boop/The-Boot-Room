@@ -1,6 +1,6 @@
 # The Boot Room
 
-A chat simulator from an alternate universe where Liverpool's manager is an old friend of yours, and the smartest football mind you know. Ask him about tactics and whatever is being reported and debated around the club.
+A chat simulator from an alternate universe where Liverpool's manager is an old friend of yours, and the smartest football mind you know. He has taken you on as his apprentice and teaches you to think like a manager, using tactics and whatever is being reported and debated around the club.
 
 It's a simulation. Andoni Iraola is real, but he didn't write any of this, and it isn't connected to him or Liverpool FC. It has no private information: facts come from public reports, linked under each message and marked Confirmed, Reported, Rumour or Analysis. Messages with no link are the simulation's own reading of the game.
 
