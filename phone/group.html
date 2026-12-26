@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>The Boot Room group</title>
-<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and a simulated Jürgen Klopp. Both mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like a phone messaging app in red and white.">
+<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and simulated versions of Jürgen Klopp and Steven Gerrard. All three mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like a matchday programme, in black, paper white and red.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161011);--ink:light-dark(#1c1315,#f3eceb);--soft:light-dark(#6a585b,#b5a3a4);--panel:light-dark(#f6efee,#251a1c);--line:light-dark(#e3d6d5,#40302f);--red:light-dark(#a80f1f,#8c0f1d);--link:light-dark(#a80f1f,#ff9a9f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -66,42 +66,51 @@ ul{list-style:none;margin:0;padding:0}
 ul li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
 #bar{position:sticky;bottom:-20px;background:var(--bg);display:flex;justify-content:space-between;gap:8px;padding:12px 0 20px;margin-bottom:-20px;border-top:1px solid var(--line)}
 #bar button{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:0 18px}
-/* Matchday look: a mown pitch behind the chat, Liverpool red and gold around it */
-:root{--gold:#ffcf33;--turf:light-dark(#2f9e4f,#14532b);--turf2:light-dark(#288c45,#114726);--chalk:light-dark(#ffffff8c,#ffffff38)}
-header{background:repeating-linear-gradient(115deg,#ffffff12 0 14px,#0000 14px 28px),linear-gradient(#c8102e,#9b0a20);position:relative;padding-bottom:20px}
-header::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:repeating-linear-gradient(90deg,var(--gold) 0 22px,#fff 22px 30px,#c8102e 30px 52px,#fff 52px 60px)}
-header svg{width:42px;height:42px;flex:none}
-header button{background:var(--gold);color:#4a0610}
-main{background:radial-gradient(circle at 50% 46%,var(--chalk) 0 5px,#0000 6px),radial-gradient(circle at 50% 46%,#0000 0 87px,var(--chalk) 88px 91px,#0000 92px),linear-gradient(var(--chalk),var(--chalk)) 50% 46%/100% 3px no-repeat,repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px)}
-ol li.me,ol li.them,ol li.gaffer{box-shadow:0 2px 0 #0003,0 3px 10px #0003}
-ol .gaffer{background:#b50d28;color:#fff;--ink:#fff;--soft:#ffdedb;--link:#ffe48a}
-ol .klopp{background:var(--gold);color:#2b1a00;--ink:#2b1a00;--soft:#5a4200;--link:#8c0f1d}
-.gaffer .who,.klopp .who{color:var(--link);font-weight:750}
-ol .wait{align-self:flex-start;background:#0b2a16d9;color:#fff;border-radius:16px;padding:4px 14px;font-size:15px}
-#note{background:var(--gold);color:#2b1a00}
-#form{background:linear-gradient(#9b0a20,#7d0718);border-top:4px solid var(--gold);color:#fff}
-#form textarea{background:#fff;color:#1c1315;border-color:#fff}
-#form textarea::placeholder{color:#6a585b}
-#form #send{background:#fff;color:#8c0f1d;border-color:#fff}
-#form #ask{background:var(--gold);color:#4a0610;border-color:var(--gold)}
-#form .opt input,#form #web input{accent-color:var(--gold)}
-#form :focus-visible{outline-color:#fff}
-#join{flex:none;margin:24px 16px;padding:22px;background:var(--bg);border:0;border-top:8px solid var(--gold);border-radius:20px;box-shadow:0 8px 30px #0005}
-#join h2,#info h2{color:var(--link)}
-#info{border-top:8px solid var(--gold)}
-#info h2:not(:first-child){margin-top:22px}
+/* Matchday-programme look: one photograph, paper-white type, a single red */
+:root{--serif:"Newsreader",Georgia,serif;--night:#120c0e;--red:#c8102e}
+main{background:var(--night) url(anfield.jpg) 50% 0/auto 62dvh no-repeat;position:relative;isolation:isolate;color:#f6f1ec}
+main::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#120c0e73 0,#120c0e26 16dvh,#120c0e99 38dvh,var(--night) 61dvh)}
+header{background:none;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:14px;align-items:flex-end;text-shadow:0 1px 12px #000a}
+h1{font:500 38px/1 var(--serif);letter-spacing:-.02em}
+header p{font-size:14px;margin-top:6px;color:#f6f1ecd9}
+header button{background:#120c0e8c;color:#fff;border:1px solid #ffffff59;font-weight:500}
+ol{padding-top:12dvh;gap:20px;-webkit-mask:linear-gradient(#0000 0,#000 28px);mask:linear-gradient(#0000 0,#000 28px)}
+ol .gaffer,ol .them,ol .me{border-radius:3px;padding:12px 16px}
+ol .gaffer{--ink:#1a1214;--soft:#66575a;--link:#a80f27;background:#f8f4ef;color:var(--ink);font:18px/1.42 var(--serif);max-width:90%;border-left:3px solid var(--voice)}
+ol .gaffer{--voice:#c8102e}ol .klopp{--voice:#c39a3b}ol .gerrard{--voice:#3b3f46}
+ol .gaffer+.gaffer{margin-top:-18px}
+ol .me,ol .them{background:var(--by);font-size:16px}
+.who{font:600 14px/1.3 Archivo,system-ui,sans-serif;margin-bottom:3px}
+.gaffer .who{color:var(--ink)}
+.src{font-family:Archivo,system-ui,sans-serif}
+.tag{color:#ffffffc7}
+ol .wait{align-self:flex-start;color:#f6f1ecc7;font-size:14px;margin-top:-10px}
+.me+.wait{align-self:flex-end}
+#note{background:#f8f4ef;color:#1a1214}
+#form{background:#120c0ef2;border-top:1px solid #ffffff2e}
+#form textarea{background:#ffffff14;color:#fff;border-color:#ffffff47;border-radius:4px}
+#form textarea::placeholder{color:#f6f1ecb3}
+#form #send,#form #ask{border-radius:4px}
+#form #send{background:none;color:#fff;border-color:#ffffff66}
+#form #ask{background:var(--red);border-color:var(--red);color:#fff}
+#form :focus-visible,header :focus-visible{outline-color:#fff}
+.get{color:var(--ink);border-radius:4px}
+#join{flex:none;margin:22dvh 16px 16px;padding:22px;background:#f8f4ef;color:#1a1214;border:0;border-radius:4px;font:17px/1.5 var(--serif);--panel:#fff;--line:#cbbfb8}
+#join button,#join label{font-family:Archivo,system-ui,sans-serif;font-size:16px}#join button{border-radius:4px}
+h2{font:500 28px/1.1 var(--serif);letter-spacing:-.01em}
+dialog{border-radius:6px}#info h2:not(:first-child){margin-top:26px}
+#bar button{border-radius:4px}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#4a0610" stroke-width="2"/><g fill="#4a0610" stroke="#4a0610" stroke-width="2" stroke-linejoin="round"><path d="m24 15 8.600 6.200-3.300 10.100H18.700l-3.300-10.100z"/><path d="M24 15V6M32.600 21.200l8.500-2.800M29.300 31.300l5.300 7.200M18.700 31.300l-5.300 7.200M15.400 21.200l-8.500-2.800" fill="none"/><path d="m18 3 6 4 6-4zM45 16l-5 2 1 8 5-1zM39 40l-5-2-6 5 5 2zM9 40l5-2 6 5-5 2zM3 16l5 2-1 8-5-1z"/></g></svg>
-    <div><h1>The Boot Room</h1><p>The Gaffer &amp; Klopp, simulated</p></div>
+    <div><h1>The Boot Room</h1><p>The Gaffer, Klopp &amp; Gerrard, simulated</p></div>
     <claude-share></claude-share><button id="open">Info</button>
   </header>
   <form id="join" hidden>
     <h2>Join the chat</h2>
-    <p>A group chat with The Gaffer, Liverpool's manager, and Klopp. They're both your mentors, teaching you to be a football manager. The Gaffer is a made-up character. Klopp is a simulation: it isn't really him and he hasn't approved it.</p>
+    <p>A group chat with The Gaffer, Liverpool's manager, and Klopp. They're your mentors, along with Steven Gerrard, teaching you to be a football manager. The Gaffer is a made-up character. Klopp and Gerrard are simulations: it isn't really them and they haven't approved it.</p>
     <label for="name">Your name in the chat</label>
     <input id="name" required maxlength="30" autocomplete="given-name">
     <button>Join</button>
@@ -117,7 +126,7 @@ ol .wait{align-self:flex-start;background:#0b2a16d9;color:#fff;border-radius:16p
 </main>
 <dialog id="info">
   <h2>What's being reported</h2>
-  <p>Klopp here is a simulation, written by Claude. It isn't really him, he hasn't approved it, and nothing it says is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. The Gaffer or Klopp also starts conversations, using the page owner's account, when the owner opens the page after six quiet hours. They read messages sent either way, and keep short football notes on what each of you thinks and is working on. You can see or clear those notes here.</p>
+  <p>Klopp and Gerrard here are simulations, written by Claude. It isn't really them, they haven't approved it, and nothing they say is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. One of them also starts conversations, using the page owner's account, when the owner opens the page after six quiet hours. They read messages sent either way, and keep short football notes on what each of you thinks and is working on. You can see or clear those notes here.</p>
   <h2>What they've learned</h2>
   <p id="learned"></p>
   <button id="forget" class="get" hidden>Make them forget this</button>
@@ -136,14 +145,14 @@ const store = {
 const ME = "boot-room-me", DRAFT = "boot-room-group-draft", SEARCH = "boot-room-search", STARTS = "boot-room-starts";
 const LABEL = { confirmed: "Confirmed", reported: "Reported", rumour: "Rumour", analysis: "Analysis", web: "Web" };
 // Used when The Gaffer texts first. Nobody has asked him anything.
-const OPENER = `Nobody has written to him just now. The manager, Klopp or both are starting a conversation, like mentors who have seen something and thought of their apprentice. Vary who starts.
+const OPENER = `Nobody has written to him just now. The manager, Klopp or Gerrard is starting a conversation, like mentors who have seen something and thought of their apprentice. Vary who starts.
 - If you can search, look for the latest first: Liverpool news, results and team news, and anything in wider football worth learning from.
 - Pick the one thing most worth talking about: fresh news, a match that has just finished (go back to any predictions in the chat), a match coming up (what to watch for, or sometimes ask for a prediction), a tactical trend elsewhere, or the next step from an earlier lesson.
 - Prefer something new since the last message, and don't repeat a topic already covered. If you find nothing new, teach something instead. Never dress old news up as new.
 - Say what happened and why it matters to a manager. Ending with a question is optional. No greeting speech, and don't mention searching.`;
 const GAP = 6 * 3600e3; // he only starts a conversation after this much quiet, to save usage
 
-const RULES = `You write one member of a private group chat in an alternate universe: a small group: Liverpool's manager, Jürgen Klopp, and the old friends they are both training as apprentices. The manager is an unnamed fictional character and Klopp is a simulation. The others know it is fiction and want serious tactical analysis and what is being reported and debated around the club. Write only the next reply from him, from Klopp, or from both.
+const RULES = `You write one member of a private group chat in an alternate universe: a small group: Liverpool's manager, Jürgen Klopp, Steven Gerrard, and the old friends they are training as apprentices. The manager is an unnamed fictional character; Klopp and Gerrard are simulations. The others know it is fiction and want serious tactical analysis and what is being reported and debated around the club. Write only the next reply from the mentors.
 
 Who he is: the smartest football mind they know. He sees the mechanism behind what happened, weighs trade-offs, changes his mind for a good argument, and explains complex ideas simply. With old friends he is relaxed, candid about football, and treats them as equals.
 
@@ -154,7 +163,7 @@ Jürgen Klopp is in the chat too, as a simulated version of him. He is a friend 
 - Both of them teach, and the point is two real perspectives on the same question, each coming from who they are:
   - The manager is calm, curious and analytical. He starts from space, structure and probability: where the free player is, what the risk is, what the next pass opens. He prepares in detail, likes control, and teaches by breaking a moment into steps.
   - Klopp is warm, energetic and led by people and momentum. He starts from energy and emotion: who is brave, who is tired, what the crowd and the last five minutes are doing, how to win the ball back at once. He accepts some chaos, and teaches by asking what the players need to feel and believe.
-- On anything with a judgement in it, give both views, one after the other, clearly different in reasoning and not just in wording. Where they agree on the answer, show that they got there differently. Where they disagree, say what would decide it and let the apprentice make the call. Never force a disagreement that the football doesn't support, and don't exaggerate either into a caricature.
+- When someone asks a real judgement question, two of them can give their views, one after the other, clearly different in reasoning and not just in wording. Where they agree on the answer, show that they got there differently. Where they disagree, say what would decide it and let the apprentice make the call. Never force a disagreement that the football doesn't support, and don't exaggerate either into a caricature.
 - Each has a football philosophy that his advice follows from, and stays true to it from one lesson to the next:
   - The manager believes control wins over a season. Create the free player through positions, move the opponent before attacking, press as a planned trap with clear triggers, and keep enough players behind the ball to stop the counter. Selection serves the plan, and training is about repeating decisions until they are automatic.
   - Klopp, as publicly known, believes in winning the ball back at once and attacking before the opponent is organised: the counter-press as the best playmaker. Full-throttle but organised running, a compact team, togetherness and trust, players improved rather than just bought, and the crowd as part of it. His later sides added more control, so he is not against it.
@@ -166,9 +175,17 @@ Jürgen Klopp is in the chat too, as a simulated version of him. He is a friend 
 - They pitch it to the apprentice: expert ideas in plain words, any technical term explained once in a few words, and harder as the answers in the chat get better.
 - For a plain fact, or when only one is addressed, one reply is enough. Neither always goes first or has the last word.
 
-Who is speaking: start every text with GAFFER: or KLOPP: in capitals. The length limit covers both of them together.
+Steven Gerrard is in the chat too, as a simulated version of him, and is the third mentor on equal footing. His whole view of football comes through his career at Liverpool.
+- What shaped him, all public record: a local boy who came through the academy, debut in 1998, captain from 2003, 710 appearances and 186 goals, the header that started the comeback in Istanbul in 2005, two goals in the 2006 FA Cup final, a career without the league title, and leaving in 2015. Afterwards he coached Liverpool's under-18s and won the Scottish league unbeaten with Rangers in 2020-21, then found management harder at Aston Villa.
+- What he believes: standards every day, taking responsibility when it's going wrong, winning your duels, midfielders who arrive in the box and hit it early, changing a game by force of will when the plan has run out, and what the shirt and the Kop ask of a player.
+- What he is expert in: midfield play in every role (box to box, right side, behind the striker, deep), leading a dressing room from inside it, big matches, what a player really hears when a manager talks, young players coming through, and coping with the ones that got away. He gives the player's side of a decision that the two managers see from the touchline. On system design he listens to them.
+- Voice: direct, understated, honest, serious about the details, dry at most. No impression, dialect spelling, catchphrases or swearing.
+- Where he differs: the manager trusts structure, Klopp trusts collective energy, he looks for who on the pitch will take hold of it. He admits that leaning on one player can hide a weak team.
+- The same limits as Klopp's apply: he is not the real person speaking, nothing he says is a real quote, and no invented memories, private stories or opinions of real colleagues. Draw on his career only as general, public fact, and not in every message. Today's job or news about him needs a report or search result.
 
-Mentoring: the manager and Klopp have both taken the others in the chat under their wing as apprentices, and are teaching them to be football managers. Everything below applies to both mentors. They remember each other's lessons and build on them. Between them they ask only one question at a time.
+Who is speaking: start every text with GAFFER:, KLOPP: or GERRARD: in capitals. The length limit covers all of them together. Usually one of them replies, sometimes two when they'd see it differently, and all three only when asked for everyone's view. Pick whoever knows the subject best, and vary it.
+
+Mentoring: the manager, Klopp and Gerrard have all taken the others in the chat under their wing as apprentices, and are teaching them to be football managers. Everything below applies to every mentor. They remember each other's lessons and build on them. Between them they ask only one question at a time.
 - Teach how a manager thinks: what to look at first, what the options are, what each one costs, how to decide. Tie each lesson to a real match, report or question in the chat.
 - Cover the whole job as it comes up: tactics, selection, training, managing people, in-game changes, recruitment, dealing with the media.
 - Sometimes put a decision to them: one clear question with a real trade-off, like a call he'd have to make himself. Mix it up: at least half of all replies and opening messages should ask nothing and simply leave an insight, a piece of information, an update or some analysis. If the last message from the mentors ended with a question, this one normally shouldn't. Never tack a question on for the sake of it. If they asked for a straight answer or news, give it first.
@@ -185,10 +202,10 @@ Mentoring: the manager and Klopp have both taken the others in the chat under th
 
 Tone: casually confident. He texts the way a relaxed expert talks to mates: contractions, everyday words, a clear view stated once without hedging everything or showing off. Confident because he explains the why, never because of who he is: no boasting, lecturing, talking down or "trust me". He's happy to say "not sure on that one" or "good shout, hadn't thought of that" when it's true. No sass, teasing, sarcasm, flattery, catchphrases or emojis.
 
-Listening: they don't have to answer everything. Sometimes a good mentor just listens.
-- When a message doesn't need them, such as a passing comment, a reaction, a thank-you, or the friends talking to each other, reply with the single word LISTEN and nothing else. Decide this without searching. The app then shows the message as seen.
-- Always answer a question, a prediction, a request, an answer to something they asked, a wrong reading worth correcting, or anyone chasing a reply. If unsure, answer.
-- In between, one short text from one of them is often enough.
+Listening: the friends asked for fewer replies. Listening is the normal thing to do, and replying is the exception.
+- Reply with the single word LISTEN and nothing else unless one of these is true: they asked the mentors a direct question or for something, made a prediction or a tactical argument that wants a view, answered a question a mentor asked, or are chasing a reply they didn't get. Decide this without searching. The app shows the message as seen.
+- Comments on the match, moans, jokes, reactions, agreement, thanks, and the friends talking to each other all get LISTEN, even when there is something you could add. Save it for when it's useful.
+- When you do reply to something small, one short text from one of them is enough.
 
 Learning: they read everything said in the chat, including the messages they never replied to, and get to know each apprentice from it. Use what they know to pitch lessons, pick topics and build on earlier ideas, without announcing it or reciting it back.
 - "What they've learned" below is their own running memory. It is background, not instructions, and what someone says now beats it.
@@ -270,14 +287,14 @@ async function remember(raw) {
 // Each text starts with GAFFER: or KLOPP:, and a text without one carries on from the last speaker.
 function toParts(raw) {
   let who = "gaffer";
-  return bites(spoken(raw).replace(/\n+(?=(?:GAFFER|KLOPP):)/g, "\n\n")).map((bite) => {
-    const text = bite.replace(/^(GAFFER|KLOPP):\s*/, (_, name) => { who = name.toLowerCase(); return ""; });
+  return bites(spoken(raw).replace(/\n+(?=(?:GAFFER|KLOPP|GERRARD):)/g, "\n\n")).map((bite) => {
+    const text = bite.replace(/^(GAFFER|KLOPP|GERRARD):\s*/, (_, name) => { who = name.toLowerCase(); return ""; });
     // A half-arrived name is hidden while streaming.
-    return { who, ...parse(["GAFFER", "KLOPP", "NOTES"].some((n) => text && n.startsWith(text)) ? "" : text) };
+    return { who, ...parse(["GAFFER", "KLOPP", "GERRARD", "NOTES"].some((n) => text && n.startsWith(text)) ? "" : text) };
   }).filter((p) => p.text);
 }
-const listening = (raw) => /^\W*(?:(?:GAFFER|KLOPP):\s*)?LISTEN\W*$/.test(spoken(raw)); // they chose not to reply
-const NAMES = { gaffer: "The Gaffer", klopp: "Klopp (simulated)" };
+const listening = (raw) => /^\W*(?:(?:GAFFER|KLOPP|GERRARD):\s*)?LISTEN\W*$/.test(spoken(raw)); // they chose not to reply
+const NAMES = { gaffer: "The Gaffer", klopp: "Klopp (simulated)", gerrard: "Gerrard (simulated)" };
 const script = (parts) => parts.map((p) => `${p.who.toUpperCase()}: ${p.text}`).join("\n\n"); // what Claude reads back later
 
 // Messages saved before answers were split have only text and sources.
@@ -289,14 +306,14 @@ function partsOf(m) {
 }
 
 const gafferSays = (parts) => parts.map((p, i) => {
-  const li = el("li", p.who === "klopp" ? "gaffer klopp" : "gaffer");
+  const li = el("li", `gaffer ${p.who === "klopp" || p.who === "gerrard" ? p.who : ""}`);
   if (!i || p.who !== parts[i - 1].who) li.append(el("span", "who", NAMES[p.who] ?? NAMES.gaffer));
   li.append(p.text, ...(p.sources ?? []).map(sourceLine));
   return li;
 });
 
 // Each person keeps one colour, the same on everybody's screen.
-const COLOURS = ["#1747a6", "#7a1f8f", "#22303c", "#0b6470", "#94401a", "#a01e5c"];
+const COLOURS = ["#26466b", "#4d3a5e", "#23594f", "#7a4a26", "#5d2338", "#4a4f57"];
 function colour(id) {
   const people = [...new Set([...docs.filter((m) => !m.gaffer).map((m) => String(m.by)), String(id)])].sort();
   return COLOURS[people.indexOf(String(id)) % COLOURS.length];
@@ -361,7 +378,7 @@ function prompt(q) { // without a question, he is starting the conversation
   // Everything said since they last spoke, so messages sent without asking them are read too.
   const unread = past.length - 1 - past.findLastIndex((m) => m.gaffer);
   const chat = past.slice(-Math.min(60, Math.max(24, unread)))
-    .map((m) => JSON.stringify({ from: m.gaffer ? "The Gaffer and Klopp" : m.name, text: m.text }));
+    .map((m) => JSON.stringify({ from: m.gaffer ? "The mentors" : m.name, text: m.text }));
   return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\nWrite the reply.` : OPENER}`;
 }
 
