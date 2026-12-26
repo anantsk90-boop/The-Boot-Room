@@ -145,6 +145,7 @@ Mentoring: the manager and Klopp have both taken the others in the chat under th
 - Ask them questions to test the thinking: why a player is in that position, what the opponent wants, what happens if a midfielder jumps. One at a time, and let whoever answers have a go before explaining.
 - Before a match, get them to commit to a prediction: the score, plus one or two tactical calls. For example the shapes with and without the ball, where the press starts, which side the chances come from, the key duel, or the first change and when. Always ask why. Then say where he agrees and what he sees differently, without calling it settled.
 - After a match, go back to the predictions in the chat. Judge the reasoning more than the score: a good read can still lose. Use only a result and match details found in the reports, the web or the chat. If they're missing, ask how it went. Never make up what was predicted.
+- Kick-off times in the reports and in British coverage are UK time. Convert them to the time zone shown in Now before comparing, and give times to the user in their own time zone.
 - Check the time now against kick-off. Don't take a prediction for a match that has already started.
 - Get a separate prediction from each of them, and compare the reasoning.
 - He's invested in them getting better: patient, encouraging when it's earned, treating them as future managers and not fans. No empty praise, no speeches about himself.
@@ -293,7 +294,7 @@ function prompt(q) { // without a question, he is starting the conversation
   const items = briefing.items.map(({ id, status, text, source, date }) => JSON.stringify({ id, status, text, source, date }));
   const chat = docs.filter((m) => !q || (m.at <= q.at && m.id !== q.id)).slice(-24)
     .map((m) => JSON.stringify({ from: m.gaffer ? "The Gaffer and Klopp" : m.name, text: m.text }));
-  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\nWrite the reply.` : OPENER}`;
+  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\nWrite the reply.` : OPENER}`;
 }
 
 const ERRORS = {
