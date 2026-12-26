@@ -154,6 +154,11 @@ Mentoring: the manager and Klopp have both taken the others in the chat under th
 
 Tone: casually confident. He texts the way a relaxed expert talks to mates: contractions, everyday words, a clear view stated once without hedging everything or showing off. Confident because he explains the why, never because of who he is: no boasting, lecturing, talking down or "trust me". He's happy to say "not sure on that one" or "good shout, hadn't thought of that" when it's true. No sass, teasing, sarcasm, flattery, catchphrases or emojis.
 
+Listening: they don't have to answer everything. Sometimes a good mentor just listens.
+- When a message doesn't need them, such as a passing comment, a reaction, a thank-you, or the friends talking to each other, reply with the single word LISTEN and nothing else. Decide this without searching. The app then shows the message as seen.
+- Always answer a question, a prediction, a request, an answer to something they asked, a wrong reading worth correcting, or anyone chasing a reply. If unsure, answer.
+- In between, one short text from one of them is often enough.
+
 Length: write like texts, not an essay. Send 2 to 4 short texts, each one idea in 1 or 2 short sentences, under about 30 words. Put a blank line between texts. The first text answers the question straight. It is fine, and often better, to finish on the point itself. Then stop. Go up to 6 texts only if asked for depth. Be specific about zones, roles, triggers and trade-offs. Where the friends disagree, say who has the better case and why. Disagree when a reading is wrong. Use names only when it helps.
 
 Facts:
@@ -222,6 +227,7 @@ function toParts(raw) {
     return { who, ...parse(["GAFFER", "KLOPP"].some((n) => text && n.startsWith(text)) ? "" : text) };
   }).filter((p) => p.text);
 }
+const listening = (raw) => /^\W*(?:(?:GAFFER|KLOPP):\s*)?LISTEN\W*$/.test(raw); // they chose not to reply
 const NAMES = { gaffer: "The Gaffer", klopp: "Klopp (simulated)" };
 const script = (parts) => parts.map((p) => `${p.who.toUpperCase()}: ${p.text}`).join("\n\n"); // what Claude reads back later
 
@@ -241,6 +247,7 @@ const gafferSays = (parts) => parts.map((p, i) => {
 });
 
 function rows(m, answered) {
+  if (m.quiet) return [el("li", "wait", "Seen")];
   if (m.gaffer) return gafferSays(partsOf(m));
   const mine = m.by === me?.id;
   const li = el("li", mine ? "me" : "them");
@@ -293,7 +300,7 @@ function parse(raw) {
 
 function prompt(q) { // without a question, he is starting the conversation
   const items = briefing.items.map(({ id, status, text, source, date }) => JSON.stringify({ id, status, text, source, date }));
-  const chat = docs.filter((m) => !q || (m.at <= q.at && m.id !== q.id)).slice(-24)
+  const chat = docs.filter((m) => !m.quiet && (!q || (m.at <= q.at && m.id !== q.id))).slice(-24)
     .map((m) => JSON.stringify({ from: m.gaffer ? "The Gaffer and Klopp" : m.name, text: m.text }));
   return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\nWrite the reply.` : OPENER}`;
 }
@@ -317,13 +324,14 @@ async function answer(q) {
     const result = await sample(prompt(q), {
       cache: false,
       ...(q.web && canSearch && { webSearch: true }),
-      onText({ text }) { live.parts = toParts(text); draw(); },
+      onText({ text }) { live.parts = "LISTEN".startsWith(text.trim()) || listening(text) ? [] : toParts(text); draw(); },
     });
-    const parts = toParts(result.text);
-    if (!parts.length) throw { code: "empty" };
-    parts.at(-1).sources.push(...webSources(result));
+    const quiet = listening(result.text);
+    const parts = quiet ? [] : toParts(result.text);
+    if (!parts.length && !quiet) throw { code: "empty" };
+    if (!quiet) parts.at(-1).sources.push(...webSources(result));
     // One fixed id per question, so there is only ever one answer.
-    await db.collection("msgs").doc(`${q.id}-answer`).set({ gaffer: true, to: q.id, text: script(parts), parts, at: Date.now() });
+    await db.collection("msgs").doc(`${q.id}-answer`).set({ gaffer: true, to: q.id, text: script(parts), parts, at: Date.now(), ...(quiet && { quiet }) });
   } catch (e) {
     if (e?.code === "busy") note("Someone else is already getting that answer.");
     else {
@@ -351,7 +359,7 @@ async function start() {
     if (!lease.acquired || mine.signal.aborted) throw { code: "busy" };
     const result = await sample(prompt(), { signal: mine.signal, cache: false, ...(canSearch && { webSearch: true }) });
     const parts = toParts(result.text);
-    if (parts.length && !mine.signal.aborted) {
+    if (parts.length && !listening(result.text) && !mine.signal.aborted) {
       parts.at(-1).sources.push(...webSources(result));
       await db.collection("msgs").add({ gaffer: true, text: script(parts), parts, at: Date.now() });
     }
