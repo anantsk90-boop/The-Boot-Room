@@ -143,8 +143,8 @@ dialog{border-radius:8px;padding:26px 20px 20px}
  #form{border-radius:28px;padding:8px;gap:8px;align-items:center}
  #form textarea{flex:1 1 60%;order:1;min-height:48px;border-radius:24px;padding:11px 18px}
  #form #send{flex:none;order:2;padding:0 20px;border-color:#ffffff40}
- #form #web{flex:1 1 45%;order:3;padding-left:10px;min-height:48px;font-size:14px;line-height:1.25}
- #form #ask{flex:1 0 auto;order:4;padding:0 20px;border-color:#0000;white-space:nowrap}
+ #form #web{flex:1 1 120px;order:3;padding-left:10px;min-height:48px;font-size:14px;line-height:1.25}
+ #form #ask{flex:1 0 auto;order:4;padding:0 18px;border-color:#0000;white-space:nowrap}
  #web input,.opt input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:13px;border:1px solid #ffffff59;background:radial-gradient(circle at 12px 50%,#fff 9px,#0000 9.5px) #ffffff26;cursor:pointer}
  #web input:checked,.opt input:checked{background:radial-gradient(circle at 30px 50%,#fff 9px,#0000 9.5px) var(--red);border-color:#ff8f8a}
  #join{border-radius:28px}#join input{border-radius:24px;padding:10px 18px}
@@ -161,11 +161,23 @@ button,#form #send,#form #ask,#join button,.get,#bar button{text-transform:upper
 .tag,.src,#web,ol .wait{letter-spacing:.04em}
 header p,:root[data-skin=holo] header p{letter-spacing:.01em}
 header button,:root[data-skin=holo] header button{padding:0 16px}
+/* Match centre strip, meta times and arrow pill, after the club site */
+#match{display:flex;align-items:center;gap:12px;min-height:44px;padding:env(safe-area-inset-top) max(16px,calc(50vw - 350px)) 0;background:#400000;color:#f4f4f4;text-decoration:none;font-size:14px;letter-spacing:.03em}
+#match:not([hidden])+header,:root[data-skin=holo] #match:not([hidden])+header{padding-top:16px}
+:root[data-skin=holo] #match{background:#400000c7;border-bottom:1px solid #ffffff26}
+#match b{flex:none;font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.04em;background:#fff;color:#400000;border-radius:999px;padding:3px 11px}
+#match.on b{background:var(--red);color:#fff}
+#match strong{flex:none;font:700 22px/1 var(--serif);letter-spacing:.01em}
+#match span{flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when{font:400 13px/1 Commissioner,system-ui,sans-serif;letter-spacing:.03em;color:var(--soft);margin-left:9px}
+#form #ask{display:inline-flex;align-items:center;justify-content:center;gap:12px}
+#form #ask::after{content:"";width:9px;height:9px;border:solid;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 @media (prefers-reduced-transparency:reduce){:root[data-skin=holo] :is(ol,#join,#form){background:#23040f;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
 <main>
+  <a id="match" target="_blank" rel="noopener noreferrer" hidden></a>
   <header>
     <div><h1>The Boot Room</h1><p>The Gaffer, Klopp &amp; Gerrard, simulated</p></div>
     <claude-share></claude-share><button id="open">Info</button>
@@ -375,9 +387,9 @@ function partsOf(m) {
   return parts;
 }
 
-const gafferSays = (parts) => parts.map((p, i) => {
+const gafferSays = (parts, at) => parts.map((p, i) => {
   const li = el("li", `gaffer ${p.who === "klopp" || p.who === "gerrard" ? p.who : ""}`);
-  if (!i || p.who !== parts[i - 1].who) li.append(el("span", "who", NAMES[p.who] ?? NAMES.gaffer));
+  if (!i || p.who !== parts[i - 1].who) li.append(signed(NAMES[p.who] ?? NAMES.gaffer, at));
   li.append(p.text, ...(p.sources ?? []).map(sourceLine));
   return li;
 });
@@ -391,11 +403,11 @@ function colour(id) {
 
 function rows(m, answered) {
   if (m.quiet) return [el("li", "wait", "Seen")];
-  if (m.gaffer) return gafferSays(partsOf(m));
+  if (m.gaffer) return gafferSays(partsOf(m), m.at);
   const mine = m.by === me?.id;
   const li = el("li", mine ? "me" : "them");
   li.style.setProperty("--by", colour(m.by));
-  if (!mine) li.append(el("span", "who", m.name || "Someone"));
+  if (!mine) li.append(signed(m.name || "Someone", m.at));
   li.append(String(m.text ?? ""));
   if (m.ask) li.append(el("span", "tag", "Asked the bosses"));
   if (!m.ask || answered.has(m.id)) return [li];
@@ -413,7 +425,60 @@ function rows(m, answered) {
   return [li, el("li", "wait", "Thinking…")];
 }
 
+// Liverpool's fixtures from ESPN: id, kick-off, home, away, and the full names.
+const FIXTURES = [["401878733","2026-12-26T17:30Z","HUL","LIV","Hull City","Liverpool"],
+["401879194","2026-12-30T20:15Z","AVL","LIV","Aston Villa","Liverpool"],
+["401879181","2027-01-02T15:00Z","LIV","COV","Liverpool","Coventry City"],
+["401878727","2027-01-05T20:15Z","SUN","LIV","Sunderland","Liverpool"],
+["401939112","2027-01-09T17:15Z","NFO","LIV","Nottingham Forest","Liverpool"],
+["401945378","2027-01-13T20:00Z","LIV","CRY","Liverpool","Crystal Palace"],
+["401879166","2027-01-16T15:00Z","LIV","CRY","Liverpool","Crystal Palace"],
+["401915360","2027-01-19T20:00Z","INT","LIV","Internazionale","Liverpool"],
+["401878718","2027-01-24T16:30Z","MAN","LIV","Manchester United","Liverpool"],
+["401915353","2027-01-27T20:00Z","LIV","RCL","Liverpool","Lens"],
+["401879155","2027-01-30T12:30Z","LIV","EVE","Liverpool","Everton"],
+["401945376","2027-02-03T20:00Z","CRY","LIV","Crystal Palace","Liverpool"],
+["401878712","2027-02-07T16:30Z","ARS","LIV","Arsenal","Liverpool"],
+["401879145","2027-02-10T19:30Z","COV","LIV","Coventry City","Liverpool"],
+["401878703","2027-02-21T14:00Z","LIV","HUL","Liverpool","Hull City"],
+["401879129","2027-02-27T17:30Z","TOT","LIV","Tottenham Hotspur","Liverpool"],
+["401879125","2027-03-03T20:00Z","LIV","AVL","Liverpool","Aston Villa"],
+["401878690","2027-03-13T15:00Z","LIV","IPS","Liverpool","Ipswich Town"],
+["401879111","2027-03-20T15:00Z","FUL","LIV","Fulham","Liverpool"],
+["401879101","2027-04-10T14:00Z","LIV","NEW","Liverpool","Newcastle United"],
+["401878681","2027-04-17T14:00Z","NFO","LIV","Nottingham Forest","Liverpool"],
+["401879092","2027-04-24T14:00Z","LEE","LIV","Leeds United","Liverpool"],
+["401878674","2027-05-01T14:00Z","LIV","CHE","Liverpool","Chelsea"],
+["401878668","2027-05-08T14:00Z","MNC","LIV","Manchester City","Liverpool"],
+["401878663","2027-05-15T14:00Z","LIV","BRE","Liverpool","Brentford"],
+["401878662","2027-05-23T14:00Z","BHA","LIV","Brighton & Hove Albion","Liverpool"],
+["401879059","2027-05-30T15:00Z","LIV","BOU","Liverpool","AFC Bournemouth"]];
+// Scores come only from the live updates in the chat. Between them, the time says how fresh the score is.
+function drawMatch() {
+  const now = Date.now(), box = $("match"), clock = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const post = (id) => docs.filter((m) => m.gaffer && m.match && String(m.match.id) === id).sort((a, b) => b.at - a.at)[0];
+  const f = FIXTURES.find(([id, ko]) => now < Date.parse(ko) + (post(id)?.match.state === "ft" ? 9 : 2.6) * 3600e3);
+  box.hidden = !f;
+  if (!f) return;
+  const [id, ko, home, away, h, a] = f, t = Date.parse(ko), m = post(id), s = m?.match, over = s?.state === "ft", on = now >= t && !over;
+  const score = s && Number.isInteger(s.hs) && Number.isInteger(s.as);
+  box.className = on ? "on" : "";
+  box.href = `https://www.espn.co.uk/football/match/_/gameId/${id}`;
+  const when = new Date(t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  const label = over ? "Full time" : on ? (s?.state === "ht" ? "Half time" : "Live") : "Next";
+  box.replaceChildren(el("b", "", label), el("strong", "", score ? `${home} ${s.hs} : ${s.as} ${away}` : `${home} v ${away}`), el("span", "", score ? (over ? "" : `at ${clock(m.at)}`) : on ? `from ${clock(t)}` : `${when}, ${clock(t)}`));
+  box.setAttribute("aria-label", `${label}: ${h}${score ? ` ${s.hs}, ` : " v "}${a}${score ? ` ${s.as}` : ""}. Open on ESPN`);
+}
+setInterval(() => drawMatch(), 60000);
+// The time beside a name: today's messages show the hour, older ones the date.
+function signed(text, at) {
+  const n = el("span", "who", text), d = new Date(at);
+  if (at) n.append(el("span", "when", d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" })));
+  return n;
+}
+
 function draw(stick) {
+  drawMatch();
   const box = $("log"), low = box.scrollHeight - box.scrollTop - box.clientHeight < 90, top = box.scrollTop;
   const answered = new Set(docs.filter((m) => m.gaffer).map((m) => m.to));
   box.replaceChildren(...docs.flatMap((m) => rows(m, answered)));
