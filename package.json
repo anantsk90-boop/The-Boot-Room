@@ -2,7 +2,7 @@
   "name": "the-boot-room",
   "version": "0.1.0",
   "private": true,
-  "description": "A fan-fiction group chat simulator: you're in the Liverpool first-team chat.",
+  "description": "A chat simulator: Liverpool's manager is your old friend.",
   "type": "module",
   "engines": {
     "node": ">=20"

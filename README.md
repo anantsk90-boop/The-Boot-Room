@@ -1,8 +1,8 @@
 # The Boot Room
 
-A group chat simulator from an alternate universe where you're in the Liverpool men's first-team chat.
+A chat simulator from an alternate universe where Liverpool's manager is an old friend of yours, and the smartest football mind you know. Ask him about tactics and whatever is being reported and debated around the club.
 
-This is fan fiction. The players are real, but their personalities here are invented caricatures and every message is made up. It isn't connected to Liverpool FC, the players or WhatsApp.
+It's a simulation. Andoni Iraola is real, but he didn't write any of this, and it isn't connected to him or Liverpool FC. It has no private information: facts come from public reports, linked under each message and marked Confirmed, Reported, Rumour or Analysis. Messages with no link are the simulation's own reading of the game.
 
 ## Run it
 
@@ -10,25 +10,33 @@ Needs Node 20 or later.
 
 ```bash
 npm install
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 npm start        # then open http://localhost:3000
 ```
 
-With credentials, Claude writes the lads' replies. This uses paid API credits. Without them, the chat falls back to scripted replies that match keywords.
+Without credentials it looks up matching reports for free. To have Claude reason about your questions and refresh the reports:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+## What costs credits
+
+- Each message you send (messages sent within a second of each other share one request).
+- Pressing **Refresh reports** in the info panel. This runs up to five web searches.
+
+Opening the chat and browsing reports are free. Reports never refresh on their own.
 
 | Variable | What it does |
 |---|---|
 | `PORT` | Port to listen on (default 3000) |
-| `CHAT_MODEL` | Claude model to use (default `claude-opus-5-6`) |
-| `OFFLINE=1` | Always use scripted replies |
+| `CHAT_MODEL` | Claude model to use (default `claude-haiku-5-5`, the cheapest; larger models give deeper analysis for more) |
+| `OFFLINE=1` | Never call Claude |
 
-The server only listens on your own machine. The chat history is kept in your browser; with Claude on, the last 60 messages are sent to the API each turn.
+The server only listens on your own machine. Chat history is kept in your browser; the last 20 messages are sent to Claude each time you post.
 
 ## Change it
 
-- `data/world.md`: the state of play (table, injuries, transfers). Update it as the season goes on.
-- `lib/squad.js`: who's in the chat and how they talk.
-- `lib/prompt.js`: how the chat should feel, and its limits.
-- `lib/offline.js`: the scripted replies.
+- `data/briefing.json`: the starting reports. Refreshed ones are saved in `.cache/`.
+- `lib/prompt.js`: his character, tone and sourcing rules.
 
 Restart the server after editing. Run the tests with `npm test`.

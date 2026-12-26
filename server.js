@@ -1,9 +1,9 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { claudeReply, describeFailure } from "./lib/claude.js";
+import { loadBriefing, saveBriefing } from "./lib/briefing.js";
+import { claudeReply, describeFailure, researchBriefing } from "./lib/claude.js";
 import { offlineReply } from "./lib/offline.js";
-import { SQUAD } from "./lib/squad.js";
 import { cleanReply, parseTurn } from "./lib/validate.js";
 
 const FILES = {
@@ -28,20 +28,41 @@ async function readJson(req) {
   }
 }
 
-export function createApp({ live = claudeReply, offline = process.env.OFFLINE === "1" } = {}) {
-  let disabled = offline ? "Scripted replies (OFFLINE=1)." : null;
+export function createApp({ live = claudeReply, research = researchBriefing, save = saveBriefing, briefing = loadBriefing(), offline = process.env.OFFLINE === "1" } = {}) {
+  let disabled = offline ? "Claude is off (OFFLINE=1)." : null;
+  let refreshing = false;
+  let refreshError = null;
 
   async function takeTurn(turn, signal) {
-    if (disabled) return { ...offlineReply(turn), engine: "offline", notice: disabled };
+    const lookUp = (reason) => ({ ...offlineReply(turn, briefing), notice: reason && `${reason} Showing matching reports instead.` });
+    // The greeting is free; only the user's messages are worth paying for.
+    if (turn.trigger !== "user") return lookUp(null);
+    if (disabled) return lookUp(disabled);
     try {
-      return { ...(await live(turn, { signal })), engine: "claude" };
+      return await live(turn, briefing, { signal });
     } catch (error) {
       if (signal.aborted) return null;
-      const { notice, permanent } = describeFailure(error);
+      const { reason, permanent } = describeFailure(error);
       console.error(`[claude] ${error.message}`);
-      if (permanent) disabled = notice;
-      return { ...offlineReply(turn), engine: "offline", notice };
+      if (permanent) disabled = reason;
+      return lookUp(reason);
     }
+  }
+
+  async function refresh() {
+    refreshing = true;
+    refreshError = null;
+    try {
+      const next = await research();
+      save(next);
+      briefing = next;
+    } catch (error) {
+      console.error(`[briefing] ${error.message}`);
+      const { reason, permanent } = describeFailure(error);
+      if (permanent) disabled = reason;
+      refreshError = `${reason} Keeping the current reports.`;
+    }
+    refreshing = false;
   }
 
   return createServer(async (req, res) => {
@@ -60,19 +81,26 @@ export function createApp({ live = claudeReply, offline = process.env.OFFLINE ==
         const [file, type] = FILES[pathname];
         return send(200, await readFile(new URL(`./public/${file}`, import.meta.url)), type);
       }
-      if (req.method === "GET" && pathname === "/api/squad") {
-        return send(200, SQUAD.map(({ voice, ...p }) => p));
+      if (req.method === "GET" && pathname === "/api/briefing") {
+        const items = briefing.items.map(({ keywords, ...item }) => item);
+        return send(200, { asOf: briefing.asOf, items, refreshing, error: refreshError ?? disabled });
+      }
+      // Requiring JSON stops other websites from posting here and spending your credits.
+      if (req.method === "POST" && !req.headers["content-type"]?.startsWith("application/json")) return send(415, { error: "Send JSON" });
+      if (req.method === "POST" && pathname === "/api/briefing/refresh") {
+        if (disabled) return send(409, { error: disabled });
+        if (!refreshing) refresh();
+        return send(202, { refreshing: true });
       }
       if (req.method === "POST" && pathname === "/api/turn") {
-        // Requiring JSON stops other websites from posting here and spending your credits.
-        if (!req.headers["content-type"]?.startsWith("application/json")) return send(415, { error: "Send JSON" });
         const turn = parseTurn(await readJson(req));
         if (!turn) return send(400, { error: "Bad turn" });
         const gone = new AbortController();
         res.on("close", () => gone.abort());
+        const { items } = briefing; // a refresh may swap the briefing while we wait
         const result = await takeTurn(turn, gone.signal);
         if (!result || res.destroyed) return;
-        return send(200, { ...cleanReply(result, turn.history), engine: result.engine, notice: result.notice ?? null });
+        return send(200, { messages: cleanReply(result, items), notice: result.notice ?? null });
       }
       send(404, { error: "Not found" });
     } catch (error) {
