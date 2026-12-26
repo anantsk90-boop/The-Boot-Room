@@ -465,7 +465,7 @@ function drawMatch() {
   box.className = on ? "on" : "";
   box.href = `https://www.espn.co.uk/football/match/_/gameId/${id}`;
   const when = new Date(t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-  const label = over ? "Full time" : on ? (s?.state === "ht" ? "Half time" : "Live") : "Next";
+  const label = over ? "Full time" : on ? (s?.state === "ht" && now - m.at < 16 * 60e3 ? "Half time" : "Live") : "Next";
   box.replaceChildren(el("b", "", label), el("strong", "", score ? `${home} ${s.hs} : ${s.as} ${away}` : `${home} v ${away}`), el("span", "", score ? (over ? "" : `at ${clock(m.at)}`) : on ? `from ${clock(t)}` : `${when}, ${clock(t)}`));
   box.setAttribute("aria-label", `${label}: ${h}${score ? ` ${s.hs}, ` : " v "}${a}${score ? ` ${s.as}` : ""}. Open on ESPN`);
 }
