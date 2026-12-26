@@ -632,6 +632,16 @@ Players (all Liverpool's, the league's leaders, the next opponent's and anyone n
 ${[...pick].map((p) => [p[0], ...p.slice(2)].join("|")).join("\n")}`;
 }
 
+// Who is playing and where, so nobody talks about the Kop at an away ground.
+function matches() {
+  const now = Date.now(), far = (f) => Date.parse(f[1]) - now, say = (f) => `${f[4]} v ${f[5]}, at ${f[4]}'s ground`;
+  const on = FIXTURES.find((f) => far(f) <= 0 && far(f) > -2.2 * 3600e3), ahead = FIXTURES.filter((f) => far(f) > 0).slice(0, 4);
+  const said = docs.findLast((m) => m.match && now - m.at < 12 * 3600e3)?.match, g = said && FIXTURES.find((f) => f[0] === String(said.id));
+  return [on && said?.state !== "ft" ? `Being played now, or just finished: ${say(on)}, kicked off ${on[1]}.` : "",
+    g ? `Latest score in the chat's match updates: ${g[4]} ${said.hs}, ${g[5]} ${said.as} (${{ ft: "full time", ht: "half time" }[said.state] ?? "in play"}).` : "",
+    `Liverpool's next matches: ${ahead.map((f) => `${say(f)}, ${f[1]}`).join("; ") || "none listed"}.`].filter(Boolean).join("\n");
+}
+
 const replying = (m) => m.re ? { replyingTo: { from: m.re.name, text: m.re.text } } : {};
 function prompt(q) { // without a question, he is starting the conversation
   const items = briefing.items.map(({ id, status, text, source, date }) => JSON.stringify({ id, status, text, source, date }));
@@ -640,7 +650,7 @@ function prompt(q) { // without a question, he is starting the conversation
   const unread = past.length - 1 - past.findLastIndex((m) => m.gaffer);
   const chat = past.slice(-Math.min(60, Math.max(24, unread)))
     .map((m) => JSON.stringify({ from: m.gaffer ? "The mentors" : m.name, ...replying(m), text: m.text }));
-  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}${numbers(q)}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, ...replying(q), text: q.text })}\n\n${q.forced ? `${JSON.stringify(q.forced)} tapped the button to have this message answered.\n\n` : ""}Write the reply. It is never empty.` : OPENER}`;
+  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}${numbers(q)}\n\nMatches (times end in Z for UTC):\n${matches()}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, ...replying(q), text: q.text })}\n\n${q.forced ? `${JSON.stringify(q.forced)} tapped the button to have this message answered.\n\n` : ""}Write the reply. It is never empty.` : OPENER}`;
 }
 
 const ERRORS = {
@@ -721,7 +731,7 @@ async function start() {
   draw();
 }
 
-const webSources = (result) => (result.sources ?? []).slice(0, 5).map((s) => ({ status: "web", source: s.title || s.url, url: s.url, date: null }));
+const webSources = (result) => (result.sources ?? []).slice(0, 2).map((s) => ({ status: "web", source: s.title || s.url, url: s.url, date: null }));
 
 // The message the button would ask about: a question still unanswered, else what somebody said since the last reply.
 function waiting() {

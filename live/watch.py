@@ -28,6 +28,8 @@ while 1:
             s['seen']+=[k['id'] for k in new];save()
             print('IMPORTANT' if big else 'OVER' if over else 'QUIET',s['name'],'kick-off',s['ko'],'| now',time.strftime('%Y-%m-%dT%H:%MZ',time.gmtime()))
             print('STATUS',st['description'],st.get('detail'),' '.join(f"{t['team']['displayName']} {t.get('score')}" for t in c['competitors']))
+            z={t['homeAway']:int(t.get('score') or 0) for t in c['competitors']}
+            if st['state']=='in' or st.get('completed'): print('MATCH',json.dumps(dict(id=str(s['id']),hs=z['home'],**{'as':z['away']},state='ft' if over else 'ht' if 'half' in st['description'].lower() and 'time' in st['description'].lower() else 'live')))
             for k in new: print('NEW',k['clock'].get('displayValue'),k['type']['text'],'|',k.get('text',''))
             for x in d.get('commentary',[])[-15:]: print('TEXT',x['time'].get('displayValue'),x['text'])
             for t in d.get('boxscore',{}).get('teams',[]): print('STATS',t['team']['displayName'],', '.join(f"{a['name']}={a['displayValue']}" for a in t.get('statistics',[]) if a['name'] in('possessionPct','totalShots','shotsOnTarget','wonCorners')))
