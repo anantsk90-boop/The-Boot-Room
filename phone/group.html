@@ -216,7 +216,7 @@ header button,:root[data-skin=holo] header button{padding:0 16px}
 </main>
 <dialog id="info">
   <h2>What's being reported</h2>
-  <p>Klopp and Gerrard here are simulations, written by Claude. It isn't really them, they haven't approved it, and nothing they say is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. One of them also starts conversations, using the page owner's account, when the owner opens the page after six quiet hours. They read messages sent either way, and keep short football notes on what each of you thinks and is working on. You can see or clear those notes here.</p>
+  <p>Klopp and Gerrard here are simulations, written by Claude. It isn't really them, they haven't approved it, and nothing they say is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. One of them also starts conversations, using the page owner's account, when the owner has the page open and nobody has written for seven minutes. They do it once, then wait for someone to write. They read messages sent either way, and keep short football notes on what each of you thinks and is working on. You can see or clear those notes here.</p>
   <h2>What they've learned</h2>
   <p id="learned"></p>
   <button id="forget" class="get" hidden>Make them forget this</button>
@@ -243,12 +243,15 @@ $("holo").onchange = (e) => { skin(e.target.checked); store.set("boot-room-holo"
 const ME = "boot-room-me", DRAFT = "boot-room-group-draft", SEARCH = "boot-room-search", STARTS = "boot-room-starts";
 const LABEL = { confirmed: "Confirmed", reported: "Reported", rumour: "Rumour", analysis: "Analysis", web: "Web" };
 // Used when The Gaffer texts first. Nobody has asked him anything.
-const OPENER = `Nobody has written to him just now. The manager, Klopp or Gerrard is starting a conversation, like mentors who have seen something and thought of their apprentice. Vary who starts.
-- If you can search, look for the latest first: Liverpool news, results and team news, and anything in wider football worth learning from.
-- Pick the one thing most worth talking about: fresh news, a match that has just finished (go back to any predictions in the chat), a match coming up (what to watch for, or sometimes ask for a prediction), a tactical trend elsewhere, or the next step from an earlier lesson.
-- Prefer something new since the last message, and don't repeat a topic already covered. If you find nothing new, teach something instead. Never dress old news up as new.
-- Say what happened and why it matters to a manager. Ending with a question is optional. No greeting speech, and don't mention searching.`;
-const GAP = 6 * 3600e3; // he only starts a conversation after this much quiet, to save usage
+const OPENER = `The chat has gone quiet for a few minutes, and nobody has written to them just now. One of them, the manager, Klopp or Gerrard, picks it up again the way a mate would in a group chat. Vary who.
+- If you can search, look for the latest first: a Liverpool match being played now or today, news, results and team news, then anything in wider football worth talking about.
+- Choose one thing: something important that has just happened, a bit of news and what he makes of it, or simply an opinion on something in football or on what the others were talking about. Important news comes first. If nothing is new, an opinion is fine. Never dress old news up as new.
+- Make it casual and conversational: one or two short texts, straight in, as if it just crossed his mind. Not a report, not a lesson, no greeting, no summary of the day.
+- An opinion is his own reading of the game and should sound like it. News keeps its source, and rumour is called rumour.
+- Prefer something new since the last message, and don't repeat a topic already covered.
+- It doesn't need a question. Don't mention that it was quiet, or that you searched.
+- LISTEN is not a choice here.`;
+const QUIET = 7 * 60e3, GAP = 6 * 3600e3; // they speak up once after 7 quiet minutes, then only if someone writes or 6 hours pass, to save usage
 
 const RULES = `You write one member of a private group chat in an alternate universe: a small group: Liverpool's manager, Jürgen Klopp, Steven Gerrard, and the old friends they are training as apprentices. The manager is an unnamed fictional character; Klopp and Gerrard are simulations. The others know it is fiction and want serious tactical analysis and what is being reported and debated around the club. Write only the next reply from the mentors.
 
@@ -645,15 +648,20 @@ async function answer(q) {
 
 // Runs when the owner opens or returns to the page, never on a timer. Only the owner's
 // page does it: guests can't search the web, and it shouldn't use up a guest's account.
+let tried = null; // the quiet spell already used, so a failed or empty try is not repeated
 async function start() {
   if (!sample || !owner || !settled || !me || live || opening || document.hidden || !$("starts").checked) return;
-  if (Date.now() - (docs.at(-1)?.at ?? 0) < GAP) return;
+  if ($("text").value.trim() || reply) return; // somebody is in the middle of writing
+  const still = Date.now() - (docs.at(-1)?.at ?? 0), person = docs.findLast((m) => !m.gaffer);
+  if (still < QUIET || tried === (person?.id ?? "")) return;
+  if (still < GAP && docs.some((m) => m.gaffer && !m.to && m.at > (person?.at ?? 0))) return;
   const mine = (opening = new AbortController());
   draw(true);
   try {
     // One try in ten minutes, across every device the owner has open.
     const lease = await db.doc("state/opener").acquire({ holder: crypto.randomUUID(), ttlMs: 600000 });
     if (!lease.acquired || mine.signal.aborted) throw { code: "busy" };
+    tried = person?.id ?? "";
     await recall();
     const result = await sample(prompt(), { signal: mine.signal, cache: false, ...(canSearch && { webSearch: true }) });
     const parts = toParts(result.text);
@@ -816,6 +824,7 @@ else {
       draw();
     }
   }, () => { clearTimeout(slow); note("The chat has disconnected. Reload the page to reconnect."); });
+  setInterval(start, 30000);
   setInterval(() => { if (!document.hidden && docs.some((m) => m.ask)) draw(); }, 30000); // reveals the button on stuck questions
 }
 </script>
