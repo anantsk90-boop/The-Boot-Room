@@ -27,7 +27,10 @@ ol li{overflow-wrap:anywhere;white-space:pre-wrap}
 ol .me{align-self:flex-end;max-width:84%;background:var(--red);color:#fff;border-radius:18px 18px 4px 18px;padding:9px 15px}
 ol .wait{color:var(--soft)}
 .opt{display:flex;align-items:center;gap:10px;min-height:44px}
-.opt input{width:22px;height:22px;accent-color:var(--red)}
+.opt input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+.opt[hidden]{display:none}
+#info #bar{flex-wrap:wrap}
+#info .opt{flex:1 0 100%}
 ol .them{align-self:flex-start;max-width:84%;background:var(--panel);border-radius:18px 18px 18px 4px;padding:9px 15px}
 ol .gaffer{align-self:flex-start;max-width:86%;background:var(--panel);border-radius:18px 18px 18px 4px;padding:9px 15px}
 ol .gaffer+.gaffer{margin-top:-11px}
