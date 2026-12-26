@@ -253,6 +253,7 @@ function rows(m, answered) {
   // Anyone here can fetch an answer that got stuck, for example on a usage limit.
   if (m.failed || Date.now() - m.at > 90000) {
     const wrap = el("li"), b = el("button", "get", "Get the answer with my account");
+    if (!sample) return [li, el("li", "wait", "Waiting for someone here to get the answer.")];
     b.type = "button";
     b.onclick = () => answer(m);
     wrap.append(b);
@@ -372,14 +373,16 @@ async function post(ask) {
   opening = null;
   $("send").disabled = $("ask").disabled = true;
   const ref = db.collection("msgs").doc();
-  const m = { by: me.id, name: me.name, text, at: Math.max(Date.now(), (docs.at(-1)?.at ?? 0) + 1), ask, web: ask && $("search").checked };
+  const m = { by: me.id, name: me.name, text, at: Math.max(Date.now(), (docs.at(-1)?.at ?? 0) + 1), ask, web: ask && $("search").checked, ...(ask && !sample && { failed: true }) };
   try {
     await ref.set(m);
     $("text").value = "";
     store.set(DRAFT, "");
     note(null);
     draw(true);
-    if (ask) answer({ ...m, id: ref.id });
+    // Invited guests may not have Claude here, so someone else gets the button straight away.
+    if (ask && !sample) note("Sent. Claude isn't available on your account here, so someone else in the chat can tap the button to get the answer.");
+    else if (ask) answer({ ...m, id: ref.id });
   } catch (e) {
     note(e?.code === "invalid_argument"
       ? "You can read this chat but not write in it. Ask the owner to invite you as an Editor."
