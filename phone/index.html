@@ -79,7 +79,7 @@ const store = {
 };
 const LOG = "boot-room-log", DRAFT = "boot-room-draft";
 const LABEL = { confirmed: "Confirmed", reported: "Reported", rumour: "Rumour", analysis: "Analysis", web: "Web" };
-const HELLO = "Good to hear from you, mate. Hull away tonight, 5.30.\n\nAraújo's suspended and Virgil's a doubt, so the back line's the big one.\n\nSo, first lesson: you're picking the team. Who starts at centre-back, and what does that change about how high you defend?";
+const HELLO = "Good to hear from you, mate. Hull away tonight, 5.30.\n\nAraújo's suspended and Virgil's a doubt, so the back line's the big one.\n\nFirst lesson: you pick the team. Who starts at centre-back, and how high do you defend with them?";
 const CHIPS = ["I'd play Gomez and Jacquet", "Teach me how to break down a back five", "Give me a decision to make for tonight"];
 
 const RULES = `You write one side of a private chat in an alternate universe: the user's old friend happens to be Liverpool's manager, and the user is his apprentice. He is an unnamed fictional character. The user knows it is fiction and wants serious tactical analysis and what is being reported and debated around the club. Write only his next reply.
@@ -163,7 +163,9 @@ function bubble(m) {
 }
 
 function draw() {
-  const hello = { from: "friend", text: HELLO, sources: briefing.items.filter((i) => i.id === "hull-team-news") };
+  const hello = { from: "friend", parts: HELLO.split("\n\n").map((text, i) => ({
+    text, sources: i === 1 ? briefing.items.filter((r) => r.id === "hull-team-news") : [], // the team news text
+  })) };
   $("log").replaceChildren(...[hello, ...log].flatMap((m) => (m.from === "me" ? [m] : partsOf(m))).map(bubble));
   $("log").scrollTop = $("log").scrollHeight;
   $("chips").hidden = log.length > 0;
