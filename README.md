@@ -4,7 +4,11 @@ A chat simulator from an alternate universe where Liverpool's manager is an old 
 
 It's a simulation. Andoni Iraola is real, but he didn't write any of this, and it isn't connected to him or Liverpool FC. It has no private information: facts come from public reports, linked under each message and marked Confirmed, Reported, Rumour or Analysis. Messages with no link are the simulation's own reading of the game.
 
-## Run it
+## On a phone
+
+`phone/index.html` is a version that runs as a claude.ai artifact, published with `data/briefing.json` beside it as `briefing.json`. It needs the `sample` capability with `webSearch`, and uses the viewer's own Claude account instead of an API key.
+
+## Run it on a computer
 
 Needs Node 20 or later.
 
