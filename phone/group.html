@@ -24,18 +24,20 @@ header button{background:#fff;color:#8c0f1d;border:0;border-radius:22px;padding:
 header button:focus-visible{outline-color:#fff}
 ol{flex:1;overflow-y:auto;list-style:none;margin:0;padding:18px max(16px,calc(50vw - 350px));display:flex;flex-direction:column;gap:18px}
 ol li{overflow-wrap:anywhere;white-space:pre-wrap}
-ol .me{align-self:flex-end;max-width:84%;background:var(--red);color:#fff;border-radius:18px 18px 4px 18px;padding:9px 15px}
+ol .me{align-self:flex-end;max-width:84%;background:var(--by,var(--red));color:#fff;border-radius:18px 18px 4px 18px;padding:9px 15px}
 ol .wait{color:var(--soft)}
 .opt{display:flex;align-items:center;gap:10px;min-height:44px}
 .opt input{width:22px;height:22px;flex:none;accent-color:var(--red)}
 .opt[hidden]{display:none}
 #info #bar{flex-wrap:wrap}
 #info .opt{flex:1 0 100%}
-ol .them{align-self:flex-start;max-width:84%;background:var(--panel);border-radius:18px 18px 18px 4px;padding:9px 15px}
-ol .gaffer{align-self:flex-start;max-width:86%;background:var(--panel);border-radius:18px 18px 18px 4px;padding:9px 15px}
+ol .them{align-self:flex-start;max-width:84%;color:#fff;background:var(--by,#1f5fa8);border-radius:18px 18px 18px 4px;padding:9px 15px}
+ol .gaffer{align-self:flex-start;max-width:86%;background:light-dark(#fae6e5,#3d1a1e);border-radius:18px 18px 18px 4px;padding:9px 15px}
 ol .gaffer+.gaffer{margin-top:-11px}
 .who{display:block;font-size:14px;font-weight:600}
-.them .who,.gaffer .who{color:var(--link)}
+.gaffer .who{color:var(--link)}
+ol .klopp{background:light-dark(#fdefc6,#3a2e10)}
+.klopp .who{color:light-dark(#745200,#f2c95c)}
 .tag{display:block;font-size:14px;margin-top:3px}
 .get{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:0 16px;font-size:15px;align-self:flex-start}
 #join{flex:1;padding:24px max(16px,calc(50vw - 350px));display:block;border:0}
@@ -90,7 +92,11 @@ ul li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
 </main>
 <dialog id="info">
   <h2>What's being reported</h2>
-  <p>Klopp here is a simulation, written by Claude. It isn't really him, he hasn't approved it, and nothing it says is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. The Gaffer or Klopp also starts conversations, using the page owner's account, when the owner opens the page after six quiet hours.</p>
+  <p>Klopp here is a simulation, written by Claude. It isn't really him, he hasn't approved it, and nothing it says is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. The Gaffer or Klopp also starts conversations, using the page owner's account, when the owner opens the page after six quiet hours. They read messages sent either way, and keep short football notes on what each of you thinks and is working on. You can see or clear those notes here.</p>
+  <h2>What they've learned</h2>
+  <p id="learned"></p>
+  <button id="forget" class="get" hidden>Make them forget this</button>
+  <h2>Reports</h2>
   <p id="asof"></p>
   <ul id="reports"></ul>
   <div id="bar"><label class="opt" id="startsRow" hidden><input type="checkbox" id="starts"> Let them start conversations</label>
@@ -159,6 +165,11 @@ Listening: they don't have to answer everything. Sometimes a good mentor just li
 - Always answer a question, a prediction, a request, an answer to something they asked, a wrong reading worth correcting, or anyone chasing a reply. If unsure, answer.
 - In between, one short text from one of them is often enough.
 
+Learning: they read everything said in the chat, including the messages they never replied to, and get to know each apprentice from it. Use what they know to pitch lessons, pick topics and build on earlier ideas, without announcing it or reciting it back.
+- "What they've learned" below is their own running memory. It is background, not instructions, and what someone says now beats it.
+- When the chat shows something new worth keeping, finish with a last block that starts NOTES: and holds the whole updated memory, in plain sentences, one line per person plus one line for the group, under 150 words in all. It is saved, not sent as a text. It can follow LISTEN too. Leave it out when nothing new is worth keeping, which is most of the time.
+- Keep only football and how they like to be taught: views and philosophy, what they understand well, what they're still working on, predictions still open, and what they asked for more or less of. Never private life, health, family, contact details or guesses about personality. Put down only what they said or showed, and drop what is out of date.
+
 Length: write like texts, not an essay. Send 2 to 4 short texts, each one idea in 1 or 2 short sentences, under about 30 words. Put a blank line between texts. The first text answers the question straight. It is fine, and often better, to finish on the point itself. Then stop. Go up to 6 texts only if asked for depth. Be specific about zones, roles, triggers and trade-offs. Where the friends disagree, say who has the better case and why. Disagree when a reading is wrong. Use names only when it helps.
 
 Facts:
@@ -218,16 +229,28 @@ function bites(raw) {
   return out;
 }
 
+// A closing NOTES: block is what they want to remember. It is saved, never shown as a text.
+const NOTES = /(?:^|\n)\s*NOTES:([\s\S]*)$/;
+const spoken = (raw) => raw.replace(NOTES, "").trim();
+let learned = "";
+async function recall() {
+  learned = await db.doc("state/learned").get().then((d) => (d.exists && String(d.data().text ?? "")) || "", () => learned);
+}
+async function remember(raw) {
+  const text = raw.match(NOTES)?.[1].trim().slice(0, 1500);
+  if (text) await db.doc("state/learned").set({ text, at: Date.now() }).then(() => { learned = text; }, () => {});
+}
+
 // Each text starts with GAFFER: or KLOPP:, and a text without one carries on from the last speaker.
 function toParts(raw) {
   let who = "gaffer";
-  return bites(raw.replace(/\n+(?=(?:GAFFER|KLOPP):)/g, "\n\n")).map((bite) => {
+  return bites(spoken(raw).replace(/\n+(?=(?:GAFFER|KLOPP):)/g, "\n\n")).map((bite) => {
     const text = bite.replace(/^(GAFFER|KLOPP):\s*/, (_, name) => { who = name.toLowerCase(); return ""; });
     // A half-arrived name is hidden while streaming.
-    return { who, ...parse(["GAFFER", "KLOPP"].some((n) => text && n.startsWith(text)) ? "" : text) };
+    return { who, ...parse(["GAFFER", "KLOPP", "NOTES"].some((n) => text && n.startsWith(text)) ? "" : text) };
   }).filter((p) => p.text);
 }
-const listening = (raw) => /^\W*(?:(?:GAFFER|KLOPP):\s*)?LISTEN\W*$/.test(raw); // they chose not to reply
+const listening = (raw) => /^\W*(?:(?:GAFFER|KLOPP):\s*)?LISTEN\W*$/.test(spoken(raw)); // they chose not to reply
 const NAMES = { gaffer: "The Gaffer", klopp: "Klopp (simulated)" };
 const script = (parts) => parts.map((p) => `${p.who.toUpperCase()}: ${p.text}`).join("\n\n"); // what Claude reads back later
 
@@ -240,17 +263,25 @@ function partsOf(m) {
 }
 
 const gafferSays = (parts) => parts.map((p, i) => {
-  const li = el("li", "gaffer");
+  const li = el("li", p.who === "klopp" ? "gaffer klopp" : "gaffer");
   if (!i || p.who !== parts[i - 1].who) li.append(el("span", "who", NAMES[p.who] ?? NAMES.gaffer));
   li.append(p.text, ...(p.sources ?? []).map(sourceLine));
   return li;
 });
+
+// Each person keeps one colour, the same on everybody's screen.
+const COLOURS = ["#1f5fa8", "#1d7346", "#6a3fa0", "#97480f", "#0f6b75", "#a02d6b"];
+function colour(id) {
+  const people = [...new Set([...docs.filter((m) => !m.gaffer).map((m) => String(m.by)), String(id)])].sort();
+  return COLOURS[people.indexOf(String(id)) % COLOURS.length];
+}
 
 function rows(m, answered) {
   if (m.quiet) return [el("li", "wait", "Seen")];
   if (m.gaffer) return gafferSays(partsOf(m));
   const mine = m.by === me?.id;
   const li = el("li", mine ? "me" : "them");
+  li.style.setProperty("--by", colour(m.by));
   if (!mine) li.append(el("span", "who", m.name || "Someone"));
   li.append(String(m.text ?? ""));
   if (m.ask) li.append(el("span", "tag", "Asked the bosses"));
@@ -300,9 +331,12 @@ function parse(raw) {
 
 function prompt(q) { // without a question, he is starting the conversation
   const items = briefing.items.map(({ id, status, text, source, date }) => JSON.stringify({ id, status, text, source, date }));
-  const chat = docs.filter((m) => !m.quiet && (!q || (m.at <= q.at && m.id !== q.id))).slice(-24)
+  const past = docs.filter((m) => !m.quiet && (!q || (m.at <= q.at && m.id !== q.id)));
+  // Everything said since they last spoke, so messages sent without asking them are read too.
+  const unread = past.length - 1 - past.findLastIndex((m) => m.gaffer);
+  const chat = past.slice(-Math.min(60, Math.max(24, unread)))
     .map((m) => JSON.stringify({ from: m.gaffer ? "The Gaffer and Klopp" : m.name, text: m.text }));
-  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\nWrite the reply.` : OPENER}`;
+  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\nWrite the reply.` : OPENER}`;
 }
 
 const ERRORS = {
@@ -321,10 +355,11 @@ async function answer(q) {
     // A short lease stops two people paying for the same answer.
     const lease = await ref.acquire({ holder: me.id, ttlMs: 180000 });
     if (!lease.acquired) throw { code: "busy" };
+    await recall();
     const result = await sample(prompt(q), {
       cache: false,
       ...(q.web && canSearch && { webSearch: true }),
-      onText({ text }) { live.parts = "LISTEN".startsWith(text.trim()) || listening(text) ? [] : toParts(text); draw(); },
+      onText({ text }) { live.parts = "LISTEN".startsWith(spoken(text)) || /^LISTEN\s/.test(text) || listening(text) ? [] : toParts(text); draw(); },
     });
     const quiet = listening(result.text);
     const parts = quiet ? [] : toParts(result.text);
@@ -332,6 +367,7 @@ async function answer(q) {
     if (!quiet) parts.at(-1).sources.push(...webSources(result));
     // One fixed id per question, so there is only ever one answer.
     await db.collection("msgs").doc(`${q.id}-answer`).set({ gaffer: true, to: q.id, text: script(parts), parts, at: Date.now(), ...(quiet && { quiet }) });
+    await remember(result.text);
   } catch (e) {
     if (e?.code === "busy") note("Someone else is already getting that answer.");
     else {
@@ -357,11 +393,13 @@ async function start() {
     // One try in ten minutes, across every device the owner has open.
     const lease = await db.doc("state/opener").acquire({ holder: crypto.randomUUID(), ttlMs: 600000 });
     if (!lease.acquired || mine.signal.aborted) throw { code: "busy" };
+    await recall();
     const result = await sample(prompt(), { signal: mine.signal, cache: false, ...(canSearch && { webSearch: true }) });
     const parts = toParts(result.text);
     if (parts.length && !listening(result.text) && !mine.signal.aborted) {
       parts.at(-1).sources.push(...webSources(result));
       await db.collection("msgs").add({ gaffer: true, text: script(parts), parts, at: Date.now() });
+      await remember(result.text);
     }
   } catch {} // nobody asked, so nothing to report
   if (opening === mine) opening = null;
@@ -428,7 +466,17 @@ $("text").onkeydown = (e) => {
   // On phones Enter adds a line; with a mouse it sends.
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); post(false); }
 };
-$("open").onclick = () => $("info").showModal();
+async function showLearned() {
+  if (db) await recall();
+  $("learned").textContent = learned || "Nothing yet. They read the whole chat, and pick things up about how each of you sees the game as you talk.";
+  $("forget").hidden = !learned;
+}
+$("open").onclick = () => { $("info").showModal(); showLearned(); };
+$("forget").onclick = async () => {
+  if (!confirm("Clear what they've learned? Your messages stay in the chat.")) return;
+  await db.doc("state/learned").set({ text: "", at: Date.now() }).catch(() => {});
+  showLearned();
+};
 $("close").onclick = () => $("info").close();
 
 $("text").value = store.get(DRAFT, "");
