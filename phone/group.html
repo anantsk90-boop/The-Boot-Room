@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>The Boot Room group</title>
-<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and simulated versions of Jürgen Klopp and Steven Gerrard. All three mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like a clean sports website: white, bold headlines, red accents and one photograph of a football ground.">
+<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and simulated versions of Jürgen Klopp and Steven Gerrard. All three mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like an elegant sports website: tall serif headlines, red and maroon on soft grey, and one photograph of a football ground.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..600&family=Instrument+Serif&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161011);--ink:light-dark(#1c1315,#f3eceb);--soft:light-dark(#6a585b,#b5a3a4);--panel:light-dark(#f6efee,#251a1c);--line:light-dark(#e3d6d5,#40302f);--red:light-dark(#a80f1f,#8c0f1d);--link:light-dark(#a80f1f,#ff9a9f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -66,43 +66,45 @@ ul{list-style:none;margin:0;padding:0}
 ul li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
 #bar{position:sticky;bottom:-20px;background:var(--bg);display:flex;justify-content:space-between;gap:8px;padding:12px 0 20px;margin-bottom:-20px;border-top:1px solid var(--line)}
 #bar button{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:0 18px}
-/* Club-website look: white, one photograph, bold condensed type, red used once per screen */
-:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#111;--soft:#5f5f5f;--panel:#f4f4f4;--line:#e2e2e2;--red:#c8102e;--link:#c8102e;--head:700 1em/1 "Archivo",system-ui,sans-serif}
-body,main{background:#fff}
-header{position:relative;isolation:isolate;align-items:flex-end;min-height:clamp(120px,21dvh,190px);padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:16px;background:linear-gradient(#0000 10%,#00000094),url(anfield.jpg) 50% 34%/cover;border-bottom:4px solid var(--red)}
-h1,h2{font:var(--head);font-weight:800;font-stretch:75%;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:44px;line-height:.95}h2{font-size:32px}
-header p{font-size:14px;margin-top:6px;color:#fff}
-header button{background:#fff;color:#111;border-radius:2px;font-weight:600;padding:0 16px}
-ol{padding-top:24px;padding-bottom:24px;gap:26px}
-ol .gaffer{--voice:#c8102e;background:none;padding:0;border-radius:0;max-width:34em;font-size:17px;line-height:1.5}
-ol .klopp{--voice:#8a6400}ol .gerrard{--voice:#111}
-ol .gaffer+.gaffer{margin-top:-16px}
-ol .gaffer+.gaffer:has(.who){margin-top:-4px}
-.who{font:var(--head);font-size:20px;font-weight:800;font-stretch:75%;margin-bottom:5px}
+/* Tall condensed serif, tracked sans, red to deep maroon on soft grey, pills, a photo fading to dark */
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#0c0c0c;--soft:#606060;--panel:#f4f4f4;--line:#e4e2e2;--red:#e31b23;--deep:#400000;--link:#c8141c;--serif:"Instrument Serif","Times New Roman",serif}
+body{font-family:Commissioner,system-ui,sans-serif;letter-spacing:.01em}
+body,main{background:#f4f4f4}
+header{align-items:flex-end;min-height:clamp(136px,24dvh,216px);padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:18px;background:linear-gradient(#2a000000 25%,#2a000099 68%,#2a0000),url(anfield.jpg) 50% 52%/cover}
+h1,h2,.who{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
+h1{font-size:46px;line-height:1}h2{font-size:34px;line-height:1;color:var(--red)}
+header p{font-size:14px;letter-spacing:.03em;margin-top:6px;color:#f4f4f4}
+header button{background:none;color:#fff;border:1.5px solid #fff;border-radius:999px;padding:0 20px;font-weight:500;font-size:14px;letter-spacing:.03em}
+ol{padding-top:20px;padding-bottom:24px;gap:20px}
+ol .gaffer{--voice:var(--red);background:#fff;border-radius:8px;padding:14px 16px 15px;max-width:min(92%,36em);font-size:16px;line-height:1.5}
+ol .klopp{--voice:#8a6400}ol .gerrard{--voice:var(--deep)}
+ol .gaffer+.gaffer{margin-top:-14px}
+.who{font-size:23px;line-height:1.05;margin-bottom:5px}
 .gaffer .who{color:var(--voice)}
-ol .them,ol .me{border-radius:2px;padding:11px 15px;font-size:17px;line-height:1.45}
-ol .them{background:color-mix(in srgb,var(--by) 11%,#fff);color:#111}
+ol .them,ol .me{border-radius:8px;padding:11px 16px;font-size:16px;line-height:1.45}
+ol .them{background:color-mix(in srgb,var(--by) 13%,#fff);color:var(--ink)}
 .them .who{color:var(--by)}.them .tag{color:var(--soft)}
 ol .me{background:var(--by);color:#fff}
-ol .wait{font-size:14px;margin-top:-18px}
+.tag{font-size:13px;letter-spacing:.03em}
+ol .wait{font-size:14px;letter-spacing:.03em;margin-top:-12px}
 ol>.wait:only-child{margin:0}
 .me+.wait{align-self:flex-end}
-.src{margin-top:5px;font-size:13px}.src b{font-weight:600}
-#note{background:var(--panel);border-top:1px solid var(--line)}
-#form{border-top:1px solid var(--line);background:#fff}
-#form textarea{background:var(--panel);border-color:var(--panel);border-radius:2px}
+.src{margin-top:9px;font-size:13px;letter-spacing:.02em}.src b{font-weight:500}
+#note{background:#fff;border-top:1px solid var(--line)}
+#form{border:0;background:#fff;padding-top:12px;gap:10px}
+#web{font-size:14px;letter-spacing:.02em}
+#form textarea{background:var(--panel);border-color:var(--panel);border-radius:8px;padding:11px 16px;font-size:16px}
 #form textarea::placeholder{color:var(--soft)}
-#send,#ask,.get,#bar button,#join button,#join input{border-radius:2px}
-#send{background:#fff;border-color:#111}
-main:has(#join:not([hidden])){background:#fff}
-main:has(#join:not([hidden])) header{flex:0 0 30dvh;background:linear-gradient(#0000001a 40%,#000000b3),url(seats.jpg) 50% 70%/cover}
-#join{flex:1;overflow-y:auto;padding-top:26px}
-#join p{color:var(--soft)}#join label{font-weight:600}
-#join input{border-color:var(--panel);max-width:none}
-#join button{width:100%;min-height:50px}
-dialog{border-radius:2px;padding:24px 20px 20px}
-#info h2:not(:first-child){margin-top:30px}
+#send,#ask,#join button{min-height:48px;border-radius:999px;font-size:15px;font-weight:500;letter-spacing:.03em}
+#send{background:#fff;color:var(--deep);border:1.5px solid var(--deep)}
+.get,#bar button{border-radius:999px;background:#fff;color:var(--deep);border:1.5px solid var(--deep);font-size:15px;font-weight:500;letter-spacing:.02em}
+main:has(#join:not([hidden])) header{flex:0 0 42dvh;background:linear-gradient(#40000000 25%,#2a0000b3 75%,#2a0000),url(seats.jpg) 50% 70%/cover}
+#join{flex:1;overflow-y:auto;padding-top:28px}
+#join p{color:var(--soft);font-size:16px;margin:12px 0 20px}#join label{font-weight:500}
+#join input{background:#fff;border-color:#fff;border-radius:8px;max-width:none;min-height:50px}
+#join button{width:100%}
+dialog{border-radius:8px;padding:26px 20px 20px}
+#info h2:not(:first-child){margin-top:32px}
 </style>
 </head>
 <body>
@@ -113,7 +115,7 @@ dialog{border-radius:2px;padding:24px 20px 20px}
   </header>
   <form id="join" hidden>
     <h2>Join the chat</h2>
-    <p>A group chat with The Gaffer, Liverpool's manager, and Klopp. They're your mentors, along with Steven Gerrard, teaching you to be a football manager. The Gaffer is a made-up character. Klopp and Gerrard are simulations: it isn't really them and they haven't approved it.</p>
+    <p>Three mentors teach you to think like a football manager. The Gaffer is a made-up character. Klopp and Gerrard are simulations: it isn't really them, and they haven't approved it.</p>
     <label for="name">Your name in the chat</label>
     <input id="name" required maxlength="30" autocomplete="given-name">
     <button>Join</button>
