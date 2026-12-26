@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Boot Room group</title>
-<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and simulated versions of Jürgen Klopp and Steven Gerrard. All three mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like a matchday programme, in black, paper white and red.">
+<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and simulated versions of Jürgen Klopp and Steven Gerrard. All three mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like a matchday programme, with photographs of a football ground behind the chat.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
 <style>
@@ -68,8 +68,9 @@ ul li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
 #bar button{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:0 18px}
 /* Matchday-programme look: one photograph, paper-white type, a single red */
 :root{--serif:"Newsreader",Georgia,serif;--night:#120c0e;--red:#c8102e}
-main{background:var(--night) url(anfield.jpg) 50% 0/auto 62dvh no-repeat;position:relative;isolation:isolate;color:#f6f1ec}
-main::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#120c0e73 0,#120c0e26 16dvh,#120c0e99 38dvh,var(--night) 61dvh)}
+main{background:var(--night);position:relative;isolation:isolate;color:#f6f1ec}
+main::before{content:"";position:absolute;inset:0 0 auto;height:66dvh;z-index:-1;background:linear-gradient(#120c0ea6 0,#120c0e1f 22dvh,#120c0e73 44dvh,var(--night) 66dvh),url(anfield.jpg) 50% 30%/cover}
+main:has(#join:not([hidden]))::before{height:100%;background:linear-gradient(#120c0eb3 0,#120c0e26 30%,#120c0e80),url(seats.jpg) 50% 100%/cover}
 header{background:none;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:14px;align-items:flex-end;text-shadow:0 1px 12px #000a}
 h1{font:500 38px/1 var(--serif);letter-spacing:-.02em}
 header p{font-size:14px;margin-top:6px;color:#f6f1ecd9}
@@ -132,6 +133,7 @@ dialog{border-radius:6px}#info h2:not(:first-child){margin-top:26px}
   <button id="forget" class="get" hidden>Make them forget this</button>
   <h2>Reports</h2>
   <p id="asof"></p>
+  <p>Photos: <a href="https://www.flickr.com/photos/bensutherland/12049552706" target="_blank" rel="noopener noreferrer">the Kop on a match night</a> by Ben Sutherland and <a href="https://www.flickr.com/photos/ateabutnoe/81671721/" target="_blank" rel="noopener noreferrer">Kop seats</a> by John Johnston, both <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, cropped and recoloured.</p>
   <ul id="reports"></ul>
   <div id="bar"><label class="opt" id="startsRow" hidden><input type="checkbox" id="starts"> Let them start conversations</label>
 <button id="rename">Change my name</button><button id="close">Close</button></div>
