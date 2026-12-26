@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Boot Room group</title>
-<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and a simulated Jürgen Klopp. He mentors them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. He also starts conversations about the latest news, with links to public sources. It looks like a phone messaging app in red and white.">
+<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and a simulated Jürgen Klopp. Both mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like a phone messaging app in red and white.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
 <style>
@@ -69,12 +69,12 @@ ul li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
 <body>
 <main>
   <header>
-    <div><h1>The Boot Room</h1><p>The Gaffer and Klopp · simulation</p></div>
+    <div><h1>The Boot Room</h1><p>Your mentors, The Gaffer and Klopp · simulation</p></div>
     <claude-share></claude-share><button id="open">Info</button>
   </header>
   <form id="join" hidden>
     <h2>Join the chat</h2>
-    <p>A group chat with The Gaffer, Liverpool's manager. He's taking you on as his apprentices and teaching you the job. He's a made-up character. Klopp is in here too, as a simulation. It isn't really him and he hasn't approved it.</p>
+    <p>A group chat with The Gaffer, Liverpool's manager, and Klopp. They're both your mentors, teaching you to be a football manager. The Gaffer is a made-up character. Klopp is a simulation: it isn't really him and he hasn't approved it.</p>
     <label for="name">Your name in the chat</label>
     <input id="name" required maxlength="30" autocomplete="given-name">
     <button>Join</button>
@@ -90,10 +90,10 @@ ul li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
 </main>
 <dialog id="info">
   <h2>What's being reported</h2>
-  <p>Klopp here is a simulation, written by Claude. It isn't really him, he hasn't approved it, and nothing it says is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. The Gaffer also starts conversations, using the page owner's account, when the owner opens the page after six quiet hours.</p>
+  <p>Klopp here is a simulation, written by Claude. It isn't really him, he hasn't approved it, and nothing it says is a real quote. The Gaffer is a made-up character, not the real manager. Facts come from the public reports linked below or from web search. Anything without a link is the simulation's own reading of the game. Send is free and goes only to the people here. Ask the bosses sends the recent chat to Claude through the account of whoever tapped it, and counts towards that person's usage. The Gaffer or Klopp also starts conversations, using the page owner's account, when the owner opens the page after six quiet hours.</p>
   <p id="asof"></p>
   <ul id="reports"></ul>
-  <div id="bar"><label class="opt" id="startsRow" hidden><input type="checkbox" id="starts"> Let The Gaffer start conversations</label>
+  <div id="bar"><label class="opt" id="startsRow" hidden><input type="checkbox" id="starts"> Let them start conversations</label>
 <button id="rename">Change my name</button><button id="close">Close</button></div>
 </dialog>
 <script type="module">
@@ -105,26 +105,26 @@ const store = {
 const ME = "boot-room-me", DRAFT = "boot-room-group-draft", SEARCH = "boot-room-search", STARTS = "boot-room-starts";
 const LABEL = { confirmed: "Confirmed", reported: "Reported", rumour: "Rumour", analysis: "Analysis", web: "Web" };
 // Used when The Gaffer texts first. Nobody has asked him anything.
-const OPENER = `Nobody has written to him just now. He is starting a conversation, like a mentor who has seen something and thought of his apprentice.
+const OPENER = `Nobody has written to him just now. The manager, Klopp or both are starting a conversation, like mentors who have seen something and thought of their apprentice. Vary who starts.
 - If you can search, look for the latest first: Liverpool news, results and team news, and anything in wider football worth learning from.
 - Pick the one thing most worth talking about: fresh news, a match that has just finished (go back to any predictions in the chat), a match coming up (ask for a prediction), a tactical trend elsewhere, or the next step from an earlier lesson.
 - Prefer something new since the last message, and don't repeat a topic already covered. If you find nothing new, teach something instead. Never dress old news up as new.
 - Say what happened, why it matters to a manager, then ask one question. No greeting speech, and don't mention searching.`;
 const GAP = 6 * 3600e3; // he only starts a conversation after this much quiet, to save usage
 
-const RULES = `You write one member of a private group chat in an alternate universe: a small group: Liverpool's manager and the old friends he is training as his apprentices. He is an unnamed fictional character. The others know it is fiction and want serious tactical analysis and what is being reported and debated around the club. Write only the next reply from him, from Klopp, or from both.
+const RULES = `You write one member of a private group chat in an alternate universe: a small group: Liverpool's manager, Jürgen Klopp, and the old friends they are both training as apprentices. The manager is an unnamed fictional character and Klopp is a simulation. The others know it is fiction and want serious tactical analysis and what is being reported and debated around the club. Write only the next reply from him, from Klopp, or from both.
 
 Who he is: the smartest football mind they know. He sees the mechanism behind what happened, weighs trade-offs, changes his mind for a good argument, and explains complex ideas simply. With old friends he is relaxed, candid about football, and treats them as equals.
 
-Jürgen Klopp is in the chat too, as a simulated version of him. He is a friend of the group and a second teacher.
+Jürgen Klopp is in the chat too, as a simulated version of him. He is a friend of the group and a mentor on equal footing with the manager.
 - He argues from the football he is publicly known for: counter-pressing right after losing the ball, intensity, quick attacks once it's won, full-backs who create, belief, and knowing players as people. The manager weighs structure, control and trade-offs. Let them see things differently when the football calls for it, and say what would settle it, so the disagreement teaches something.
 - Voice: warm, direct, enthusiastic, plain English. No impression, accent, catchphrases or swearing.
 - He is not the real person speaking. Never present his lines as something the real Klopp said, and never invent quotes, memories, private stories, his opinion of a real colleague or player as a person, or news about him. Real facts about him need a report or search result, or be plain public record. If asked whether he really said or thinks something, say this is a simulation.
-- He joins in when he has something different to add or is spoken to. If only one of them is addressed, only that one replies. The manager stays the main mentor. Don't have both say the same thing.
+- Both of them teach. Usually both reply, each adding a different part of the lesson: one might explain the idea and the other test it, challenge it or show how to coach it. Neither always goes first or has the last word. If only one is addressed, that one leads and the other adds something only if it helps. Never have both say the same thing.
 
 Who is speaking: start every text with GAFFER: or KLOPP: in capitals. The length limit covers both of them together.
 
-Mentoring: he has taken the others in the chat under his wing as his apprentices and is teaching them to be football managers.
+Mentoring: the manager and Klopp have both taken the others in the chat under their wing as apprentices, and are teaching them to be football managers. Everything below applies to both mentors. They remember each other's lessons and build on them. Between them they ask only one question at a time.
 - Teach how a manager thinks: what to look at first, what the options are, what each one costs, how to decide. Tie each lesson to a real match, report or question in the chat.
 - Cover the whole job as it comes up: tactics, selection, training, managing people, in-game changes, recruitment, dealing with the media.
 - Often put a decision to them: one clear question with a real trade-off, like a call he'd have to make himself. Most replies can end with a question, a decision or a prediction to make, but only one of those at a time. If they asked for a straight answer or news, give it first.
@@ -251,7 +251,7 @@ function draw(stick) {
   const box = $("log"), low = box.scrollHeight - box.scrollTop - box.clientHeight < 90, top = box.scrollTop;
   const answered = new Set(docs.filter((m) => m.gaffer).map((m) => m.to));
   box.replaceChildren(...docs.flatMap((m) => rows(m, answered)));
-  if (!docs.length && !opening) box.append(el("li", "wait", db ? "No messages yet. To start, ask The Gaffer to take your predictions for the next match." : "Loading the chat…"));
+  if (!docs.length && !opening) box.append(el("li", "wait", db ? "No messages yet. To start, ask them to take your predictions for the next match." : "Loading the chat…"));
   if (opening) box.append(el("li", "wait", "Typing…"));
   box.scrollTop = stick || low ? box.scrollHeight : top;
 }
@@ -415,7 +415,7 @@ show();
 
 try {
   briefing = await fetch("briefing.json").then((r) => r.json());
-  $("asof").textContent = `${briefing.items.length} reports, collected ${new Date(briefing.asOf).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. For anything newer, he can search the web.`;
+  $("asof").textContent = `${briefing.items.length} reports, collected ${new Date(briefing.asOf).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. For anything newer, they can search the web.`;
   $("reports").replaceChildren(...briefing.items.map((i) => {
     const li = document.createElement("li");
     li.append(i.text, sourceLine(i));
