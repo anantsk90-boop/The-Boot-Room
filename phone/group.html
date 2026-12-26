@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Boot Room group</title>
-<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and simulated versions of Jürgen Klopp and Steven Gerrard. All three mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like an elegant sports website: tall serif headlines, red and maroon on soft grey, and one photograph of a football ground.">
+<meta name="claude:search" content="A shared group chat for a few friends with The Gaffer, a fictional Liverpool manager, and simulated versions of Jürgen Klopp and Steven Gerrard. All three mentor them in how to think like a football manager. People message each other live, and tap Ask the bosses for a lesson, a decision to make or feedback. They also start conversations about the latest news, with links to public sources. It looks like a translucent glass screen floating over a football crowd at sunset, with a plainer red, white and grey look as an option.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..600&family=Instrument+Serif&display=swap">
 <style>
@@ -105,6 +105,55 @@ main:has(#join:not([hidden])) header{flex:0 0 42dvh;background:linear-gradient(#
 #join button{width:100%}
 dialog{border-radius:8px;padding:26px 20px 20px}
 #info h2:not(:first-child){margin-top:32px}
+/* Hologram skin: one sheet of lit glass floating over the Kop at sunset */
+:root[data-skin=holo]{color-scheme:dark;--bg:#1d0508;--ink:#fff;--soft:#f3dcd8;--panel:#ffffff1a;--line:#ffffff33;--link:#ffd3cd;--deep:#fff;--rim:#ffe9e2a6;background:#1d0508;
+ body{background:none}
+ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#2a0010a6,#2a00104d 15dvh,#0000 24dvh),url(sunset.jpg) 50% 100%/cover}
+ main,main:has(#join:not([hidden])){background:none}
+ header,main:has(#join:not([hidden])) header{background:none;min-height:0;flex:none;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:16px;text-shadow:0 1px 14px #2a0006b3}
+ header p{color:#fff}
+ header button{background:#2a00062e;border-color:var(--rim);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ ol,#join{margin:0 max(10px,calc(50vw - 360px));border:1px solid var(--rim);border-radius:28px;color:#fff;
+  background:linear-gradient(135deg,#ffffff38,#ffffff0a 26%,#ff2a3a0f 62%,#ffd9a626);
+  -webkit-backdrop-filter:blur(1.2px) saturate(1.2) brightness(.86);backdrop-filter:blur(1.2px) saturate(1.2) brightness(.86);
+  box-shadow:inset 0 0 34px #ff5a5a3d,inset 0 1px 0 #fff9,0 0 26px #ff4a3d59}
+ ol{padding:18px 14px 20px}
+ ol .gaffer{--voice:#ffaaa5;background:#230409b0;border:1px solid #ffffff2e;border-top-color:#ffffff66;border-radius:14px}
+ ol .klopp{--voice:#ffd68a}ol .gerrard{--voice:#fff}
+ ol .them,ol .me{border:1px solid #ffffff3d;border-top-color:#ffffff80;border-radius:14px;color:#fff}
+ ol .me{background:color-mix(in srgb,var(--by) 78%,#0000)}
+ ol .them{background:color-mix(in srgb,color-mix(in srgb,var(--by) 62%,#14040a) 78%,#0000)}
+ .them .who{color:#fff}.tag,.them .tag,ol .wait{color:#fff}
+ ol .wait{text-shadow:0 0 8px #2a0006}
+ .who,h1{text-shadow:0 0 16px color-mix(in srgb,currentColor 45%,#0000)}
+ #form{margin:10px max(10px,calc(50vw - 360px)) calc(10px + env(safe-area-inset-bottom));padding:10px 12px 12px;border:1px solid var(--rim);border-radius:22px;background:linear-gradient(125deg,#ffffff2b,#2a000666 40%);color:#fff;-webkit-backdrop-filter:blur(12px) brightness(.7);backdrop-filter:blur(12px) brightness(.7);box-shadow:inset 0 1px 0 #fff9}
+ #form textarea{background:#1d050880;border-color:#ffffff4d;border-radius:14px}
+ #form textarea::placeholder{color:#f3dcd8}
+ #send,.get,#bar button{background:#ffffff1a;color:#fff;border-color:var(--rim)}
+ #ask,#join button{background:#d9141ce6;border-color:#ff8f8a;box-shadow:0 0 18px #ff2a3a80}
+ #note{margin:10px max(10px,calc(50vw - 360px)) 0;border:1px solid var(--rim);border-radius:14px;background:#230409d9;color:#fff}
+ #join{flex:none;margin-top:auto;margin-bottom:calc(14px + env(safe-area-inset-bottom));padding:24px 20px;background-color:#23040994}
+ #join h2,h2{color:#fff}#join p{color:#fff}
+ #join input{background:#1d050880;border-color:#ffffff66;color:#fff}
+ .who{font:600 14px/1.3 Commissioner,system-ui,sans-serif;letter-spacing:.01em;text-shadow:none;margin-bottom:4px}
+ h1{font-size:40px}
+ header button{padding:0 18px}
+ ol .gaffer,ol .them,ol .me{border-color:#ffffff24;border-radius:20px;padding:12px 16px}
+ ol .gaffer{border-bottom-left-radius:6px}ol .them{border-bottom-left-radius:6px}ol .me{border-bottom-right-radius:6px}
+ ol .gaffer+.gaffer{margin-top:-13px}
+ #form{border-radius:28px;padding:8px;gap:8px;align-items:center}
+ #form textarea{flex:1 1 60%;order:1;min-height:48px;border-radius:24px;padding:11px 18px}
+ #form #send{flex:none;order:2;padding:0 20px;border-color:#ffffff40}
+ #form #web{flex:1 1 45%;order:3;padding-left:10px;min-height:48px;font-size:14px;line-height:1.25}
+ #form #ask{flex:1 0 auto;order:4;padding:0 20px;border-color:#0000;white-space:nowrap}
+ #web input,.opt input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:13px;border:1px solid #ffffff59;background:radial-gradient(circle at 12px 50%,#fff 9px,#0000 9.5px) #ffffff26;cursor:pointer}
+ #web input:checked,.opt input:checked{background:radial-gradient(circle at 30px 50%,#fff 9px,#0000 9.5px) var(--red);border-color:#ff8f8a}
+ #join{border-radius:28px}#join input{border-radius:24px;padding:10px 18px}
+ dialog{border:1px solid var(--rim);border-radius:28px;background:#1d0508}
+ dialog::backdrop{background:#1d050880}
+ :focus-visible{outline-color:#fff}
+}
+@media (prefers-reduced-transparency:reduce){:root[data-skin=holo] :is(ol,#join,#form){background:#23040f;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -123,7 +172,7 @@ dialog{border-radius:8px;padding:26px 20px 20px}
   <ol id="log" aria-live="polite" aria-label="Messages"></ol>
   <p id="note" role="status" hidden></p>
   <form id="form">
-    <label id="web" hidden><input type="checkbox" id="search"> They can search for the latest news</label>
+    <label id="web" hidden><input type="checkbox" id="search"> Search latest news</label>
     <textarea id="text" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea>
     <button id="send">Send</button>
     <button type="button" id="ask">Ask the bosses</button>
@@ -137,9 +186,11 @@ dialog{border-radius:8px;padding:26px 20px 20px}
   <button id="forget" class="get" hidden>Make them forget this</button>
   <h2>Reports</h2>
   <p id="asof"></p>
+  <p>Hologram background: the Kop on a match night by Ben Sutherland, combined with the sky from <a href="https://www.flickr.com/photos/mamjodh/2280239880" target="_blank" rel="noopener noreferrer">Intense Storm Clouds at Sunset</a> by MAMJODH, CC BY 2.0. It is a composite, not a single photo.</p>
   <p>Photos: <a href="https://www.flickr.com/photos/bensutherland/12049552706" target="_blank" rel="noopener noreferrer">the Kop on a match night</a> by Ben Sutherland and <a href="https://www.flickr.com/photos/ateabutnoe/81671721/" target="_blank" rel="noopener noreferrer">Kop seats</a> by John Johnston, both <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, cropped and recoloured.</p>
   <ul id="reports"></ul>
   <div id="bar"><label class="opt" id="startsRow" hidden><input type="checkbox" id="starts"> Let them start conversations</label>
+    <label class="opt"><input type="checkbox" id="holo"> Hologram look</label>
 <button id="rename">Change my name</button><button id="close">Close</button></div>
 </dialog>
 <script type="module">
@@ -148,6 +199,11 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
+// The look is each person's own choice on their own phone.
+const skin = (on) => { document.documentElement.dataset.skin = on ? "holo" : "club"; };
+$("holo").checked = store.get("boot-room-holo", true); skin($("holo").checked);
+$("holo").onchange = (e) => { skin(e.target.checked); store.set("boot-room-holo", e.target.checked); };
+
 const ME = "boot-room-me", DRAFT = "boot-room-group-draft", SEARCH = "boot-room-search", STARTS = "boot-room-starts";
 const LABEL = { confirmed: "Confirmed", reported: "Reported", rumour: "Rumour", analysis: "Analysis", web: "Web" };
 // Used when The Gaffer texts first. Nobody has asked him anything.
