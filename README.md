@@ -8,7 +8,9 @@ It's a simulation. Andoni Iraola is real, but he didn't write any of this, and i
 
 `phone/index.html` is a version that runs as a claude.ai artifact, published with `data/briefing.json` beside it as `briefing.json`. It needs the `sample` capability with `webSearch`, and uses the viewer's own Claude account instead of an API key.
 
-`phone/group.html` is the shared version for a few friends, published the same way as its own artifact. It also needs the `db` capability. People from outside the owner's organization must be invited as Editors to write in it. Only **Ask Gaffer** uses Claude.
+`phone/group.html` is the shared version for a few friends, published the same way as its own artifact. It also needs the `db` capability. People from outside the owner's organization must be invited as Editors to write in it. Only **Ask the bosses** and the opening message described below use Claude.
+
+Both phone pages also include a simulated Jürgen Klopp, labelled as such. The Gaffer can start a conversation when the page is opened after six quiet hours, searching the web for news first. In the group, only the owner's page does this.
 
 ## Run it on a computer
 
