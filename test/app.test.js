@@ -31,6 +31,10 @@ test("lookups find the relevant reports", () => {
   assert.ok(cited("how does our press work?").includes("press"));
   assert.ok(cited("who are we signing in January?").includes("camara"));
   assert.ok(cited("how do we beat Hull").includes("hull-shape"));
+  const seen = briefing.items.find((i) => i.id === "hull-shape").text;
+  const followUp = turn("How do we get through their back five?");
+  followUp.history.unshift({ from: "friend", text: seen });
+  assert.deepEqual(offlineReply(followUp, briefing).messages.flatMap((m) => m.sources).sort(), ["hull-flanks", "low-block"]);
   assert.deepEqual(cited("zebra"), []);
 });
 
