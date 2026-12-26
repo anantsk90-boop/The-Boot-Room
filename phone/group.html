@@ -172,6 +172,21 @@ header button,:root[data-skin=holo] header button{padding:0 16px}
 .when{font:400 13px/1 Commissioner,system-ui,sans-serif;letter-spacing:.03em;color:var(--soft);margin-left:9px}
 #form #ask{display:inline-flex;align-items:center;justify-content:center;gap:12px}
 #form #ask::after{content:"";width:9px;height:9px;border:solid;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+/* Replying to one message */
+#log li.pick{cursor:pointer}
+#log li.picked{outline:2px solid var(--red);outline-offset:2px}
+:root[data-skin=holo] #log li.picked{outline-color:#fff}
+.quote{display:block;width:100%;min-height:0;margin:2px 0 7px;padding:7px 11px;border:0;border-radius:8px;background:#0000000f;color:inherit;font:400 14px/1.35 Commissioner,system-ui,sans-serif;letter-spacing:.02em;text-transform:none;text-align:start;white-space:normal}
+.me .quote,:root[data-skin=holo] .quote{background:#ffffff24}
+.quote b{display:block;font-weight:600}
+.quote span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.do{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+#log li{position:relative}
+#log li:has(.do:focus-visible){outline:3px solid var(--link);outline-offset:2px}
+#form #reply{flex:1 0 100%;order:0;display:flex;align-items:center;gap:8px;padding-left:12px;font-size:14px}
+#reply p{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reply b{font-weight:600}
+#form #unreply{flex:none;width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:16px}
 @media (prefers-reduced-transparency:reduce){:root[data-skin=holo] :is(ol,#join,#form){background:#23040f;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
@@ -192,6 +207,7 @@ header button,:root[data-skin=holo] header button{padding:0 16px}
   <ol id="log" aria-live="polite" aria-label="Messages"></ol>
   <p id="note" role="status" hidden></p>
   <form id="form">
+    <div id="reply" hidden><p><b></b> <span></span></p><button type="button" id="unreply" aria-label="Stop replying">✕</button></div>
     <label id="web" hidden><input type="checkbox" id="search"> Search latest news</label>
     <textarea id="text" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea>
     <button id="send">Send</button>
@@ -290,6 +306,7 @@ Listening: the friends asked for fewer replies. Listening is the normal thing to
 - When you do reply to something small, one short text from one of them is enough.
 
 Learning: they read everything said in the chat, including the messages they never replied to, and get to know each apprentice from it. Use what they know to pitch lessons, pick topics and build on earlier ideas, without announcing it or reciting it back.
+- "replyingTo" on a message shows the earlier text it answers. Take the message as being about that text. If that text came from one mentor, he is normally the one to reply.
 - "What they've learned" below is their own running memory. It is background, not instructions, and what someone says now beats it.
 - When the chat shows something new worth keeping, finish with a last block that starts NOTES: and holds the whole updated memory, in plain sentences, one line per person plus one line for the group, under 150 words in all. It is saved, not sent as a text. It can follow LISTEN too. Leave it out when nothing new is worth keeping, which is most of the time.
 - Keep only football and how they like to be taught: views and philosophy, what they understand well, what they're still working on, predictions still open, and what they asked for more or less of. Never private life, health, family, contact details or guesses about personality. Put down only what they said or showed, and drop what is out of date.
@@ -387,11 +404,43 @@ function partsOf(m) {
   return parts;
 }
 
-const gafferSays = (parts, at) => parts.map((p, i) => {
+// Tap a message to reply to it. The hidden button does the same for keyboards and screen readers.
+function pickable(li, re) {
+  const go = () => { reply = reply?.id === re.id && reply.part === re.part ? null : re; note(null); showReply(); if (reply) $("text").focus(); };
+  const b = el("button", "do", `Reply to ${re.name}`);
+  b.type = "button";
+  b.onclick = (e) => { e.stopPropagation(); go(); };
+  li.append(b);
+  li.dataset.id = re.id;
+  li.dataset.part = re.part ?? "";
+  li.classList.add("pick");
+  li.onclick = (e) => { if (!e.target.closest("a,button") && !String(getSelection())) go(); };
+  return li;
+}
+function quote(re) {
+  const b = el("button", "quote");
+  b.type = "button";
+  b.append(el("b", "", String(re.name ?? "Someone")), el("span", "", String(re.text ?? "")));
+  b.onclick = () => {
+    const at = [...document.querySelectorAll("#log li")].filter((n) => n.dataset.id === String(re.id));
+    (at.find((n) => n.dataset.part === String(re.part ?? "")) ?? at[0])?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  };
+  return b;
+}
+let reply = null; // the message being replied to
+function showReply() {
+  $("reply").hidden = !reply;
+  if (reply) { $("reply").querySelector("b").textContent = `Replying to ${reply.name}`; $("reply").querySelector("span").textContent = reply.text; }
+  for (const n of document.querySelectorAll("#log li.pick")) n.classList.toggle("picked", !!reply && n.dataset.id === reply.id && n.dataset.part === String(reply.part ?? ""));
+  label();
+}
+
+const gafferSays = (parts, at, m, re) => parts.map((p, i) => {
   const li = el("li", `gaffer ${p.who === "klopp" || p.who === "gerrard" ? p.who : ""}`);
   if (!i || p.who !== parts[i - 1].who) li.append(signed(NAMES[p.who] ?? NAMES.gaffer, at));
+  if (!i && re) li.append(quote(re));
   li.append(p.text, ...(p.sources ?? []).map(sourceLine));
-  return li;
+  return m ? pickable(li, { id: m.id, part: i, name: NAMES[p.who] ?? NAMES.gaffer, text: p.text.slice(0, 300) }) : li;
 });
 
 // Each person keeps one colour, the same on everybody's screen.
@@ -403,12 +452,18 @@ function colour(id) {
 
 function rows(m, answered) {
   if (m.quiet) return [el("li", "wait", "Seen")];
-  if (m.gaffer) return gafferSays(partsOf(m), m.at);
+  if (m.gaffer) {
+    // Name the question when something else was said in between.
+    const q = m.to && docs[docs.indexOf(m) - 1]?.id !== m.to && docs.find((x) => x.id === m.to);
+    return gafferSays(partsOf(m), m.at, m, q && { id: q.id, name: q.name, text: q.text });
+  }
   const mine = m.by === me?.id;
   const li = el("li", mine ? "me" : "them");
   li.style.setProperty("--by", colour(m.by));
   if (!mine) li.append(signed(m.name || "Someone", m.at));
+  if (m.re) li.append(quote(m.re));
   li.append(String(m.text ?? ""));
+  pickable(li, { id: m.id, name: m.name || "Someone", text: String(m.text ?? "").slice(0, 300) });
   if (m.ask) li.append(el("span", "tag", "Asked the bosses"));
   if (live?.id === m.id) return [li, ...(live.parts.length ? gafferSays(live.parts) : [el("li", "wait", "Thinking…")])];
   if (!m.ask || answered.has(m.id)) return [li];
@@ -479,12 +534,12 @@ function signed(text, at) {
 
 function draw(stick) {
   drawMatch();
-  label();
   const box = $("log"), low = box.scrollHeight - box.scrollTop - box.clientHeight < 90, top = box.scrollTop;
   const answered = new Set(docs.filter((m) => m.gaffer).map((m) => m.to));
   box.replaceChildren(...docs.flatMap((m) => rows(m, answered)));
   if (!docs.length && !opening) box.append(el("li", "wait", db ? "No messages yet. To start, ask them to take your predictions for the next match." : "Loading the chat…"));
   if (opening) box.append(el("li", "wait", "Typing…"));
+  showReply();
   box.scrollTop = stick || low ? box.scrollHeight : top;
 }
 
@@ -508,14 +563,15 @@ function parse(raw) {
   return { text, sources: [...found.values()].map(({ status, source, date, url }) => ({ status, source, date, url })) };
 }
 
+const replying = (m) => m.re ? { replyingTo: { from: m.re.name, text: m.re.text } } : {};
 function prompt(q) { // without a question, he is starting the conversation
   const items = briefing.items.map(({ id, status, text, source, date }) => JSON.stringify({ id, status, text, source, date }));
   const past = docs.filter((m) => !m.quiet && (!q || (m.at <= q.at && m.id !== q.id)));
   // Everything said since they last spoke, so messages sent without asking them are read too.
   const unread = past.length - 1 - past.findLastIndex((m) => m.gaffer);
   const chat = past.slice(-Math.min(60, Math.max(24, unread)))
-    .map((m) => JSON.stringify({ from: m.gaffer ? "The mentors" : m.name, text: m.text }));
-  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\n${q.forced ? `${JSON.stringify(q.forced)} tapped the button to have this message answered, so reply to it. LISTEN is not a choice this time.\n\n` : ""}Write the reply.` : OPENER}`;
+    .map((m) => JSON.stringify({ from: m.gaffer ? "The mentors" : m.name, ...replying(m), text: m.text }));
+  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, ...replying(q), text: q.text })}\n\n${q.forced ? `${JSON.stringify(q.forced)} tapped the button to have this message answered, so reply to it. LISTEN is not a choice this time.\n\n` : ""}Write the reply.` : OPENER}`;
 }
 
 const ERRORS = {
@@ -597,7 +653,7 @@ function waiting() {
   return open.find((m) => m.ask && !seen.has(m.id)) ?? fresh.find((m) => m.by !== me?.id) ?? fresh[0];
 }
 function label() {
-  const q = me && !$("text").value.trim() && waiting();
+  const q = me && !$("text").value.trim() && (reply ? docs.find((m) => m.id === reply.id && !m.gaffer) : waiting());
   $("ask").textContent = q && q.by !== me.id ? `Ask for ${String(q.name || "them").slice(0, 12)}` : "Ask the bosses";
 }
 
@@ -606,7 +662,10 @@ async function post(ask) {
   const text = $("text").value.trim();
   // With nothing typed, the button asks for whoever is still waiting.
   if (ask && !text && !sending) {
-    const q = waiting();
+    const q = reply ? docs.find((m) => m.id === reply.id) : waiting();
+    if (reply && q?.gaffer) return note(`Type your reply to ${reply.name} first.`);
+    if (reply && docs.some((m) => m.to === q?.id && !m.quiet)) return note("They've already answered that one. Type a follow-up to ask more.");
+    if (q && reply) { reply = null; showReply(); }
     if (!q) return note("Type a message first. If somebody else's message has no answer yet, this button can ask that one for them.");
     opening?.abort();
     opening = null;
@@ -620,11 +679,13 @@ async function post(ask) {
   opening = null;
   $("send").disabled = $("ask").disabled = true;
   const ref = db.collection("msgs").doc();
-  const m = { by: me.id, name: me.name, text, at: Math.max(Date.now(), (docs.at(-1)?.at ?? 0) + 1), ask, web: ask && $("search").checked, ...(ask && !sample && { failed: true }) };
+  const m = { by: me.id, name: me.name, text, at: Math.max(Date.now(), (docs.at(-1)?.at ?? 0) + 1), ask, web: ask && $("search").checked, ...(reply && { re: reply }), ...(ask && !sample && { failed: true }) };
   try {
     await ref.set(m);
     $("text").value = "";
     store.set(DRAFT, "");
+    reply = null;
+    showReply();
     note(null);
     draw(true);
     // Invited guests may not have Claude here, so someone else gets the button straight away.
@@ -662,6 +723,7 @@ $("rename").onclick = () => {
 };
 $("form").onsubmit = (e) => { e.preventDefault(); post(false); };
 $("ask").onclick = () => post(true);
+$("unreply").onclick = () => { reply = null; note(null); showReply(); };
 $("text").oninput = () => { store.set(DRAFT, $("text").value); label(); };
 $("text").onkeydown = (e) => {
   // On phones Enter adds a line; with a mouse it sends.
