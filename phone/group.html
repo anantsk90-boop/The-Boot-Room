@@ -427,6 +427,30 @@ function quote(re) {
   };
   return b;
 }
+// Mentors' texts that arrive while the page is open come one at a time, at the pace of somebody typing.
+const PACE = 1;
+const shown = new Map(); // message id -> how many of its texts are out so far; absent means all of them
+let known = null, typing = Promise.resolve();
+const pause = (ms) => new Promise((r) => setTimeout(r, document.hidden ? 0 : ms * PACE));
+function arrive() {
+  const fresh = known ? docs.filter((m) => m.gaffer && !m.quiet && !known.has(m.id) && Math.abs(Date.now() - m.at) < 120e3) : [];
+  known = new Set([...(known ?? []), ...docs.map((m) => m.id)]);
+  if (document.hidden) return;
+  for (const m of fresh) {
+    const parts = partsOf(m);
+    shown.set(m.id, 0);
+    typing = typing.then(async () => {
+      for (let i = 0; i < parts.length; i++) {
+        shown.set(m.id, i || 0.5); // somebody is typing the next one
+        draw();
+        await pause(i ? Math.min(7000, 1500 + parts[i].text.length * 38) : 1200);
+      }
+      shown.delete(m.id);
+      draw();
+    });
+  }
+}
+
 let reply = null; // the message being replied to
 function showReply() {
   $("reply").hidden = !reply;
@@ -455,7 +479,10 @@ function rows(m, answered) {
   if (m.gaffer) {
     // Name the question when something else was said in between.
     const q = m.to && docs[docs.indexOf(m) - 1]?.id !== m.to && docs.find((x) => x.id === m.to);
-    return gafferSays(partsOf(m), m.at, m, q && { id: q.id, name: q.name, text: q.text });
+    const parts = partsOf(m), n = shown.get(m.id) ?? parts.length;
+    const out = gafferSays(parts.slice(0, Math.floor(n)), m.at, m, q && { id: q.id, name: q.name, text: q.text });
+    if (n && n < parts.length) out.push(el("li", "wait", `${NAMES[parts[Math.floor(n)].who] ?? NAMES.gaffer} is typing…`));
+    return out;
   }
   const mine = m.by === me?.id;
   const li = el("li", mine ? "me" : "them");
@@ -465,7 +492,7 @@ function rows(m, answered) {
   li.append(String(m.text ?? ""));
   pickable(li, { id: m.id, name: m.name || "Someone", text: String(m.text ?? "").slice(0, 300) });
   if (m.ask) li.append(el("span", "tag", "Asked the bosses"));
-  if (live?.id === m.id) return [li, ...(live.parts.length ? gafferSays(live.parts) : [el("li", "wait", "Thinking…")])];
+  if (live?.id === m.id) return answered.has(m.id) ? [li] : [li, el("li", "wait", "Typing…")];
   if (!m.ask || answered.has(m.id)) return [li];
 
   // Anyone here can fetch an answer that got stuck, for example on a usage limit.
@@ -477,7 +504,7 @@ function rows(m, answered) {
     wrap.append(b);
     return [li, wrap];
   }
-  return [li, el("li", "wait", "Thinking…")];
+  return [li, el("li", "wait", "Typing…")];
 }
 
 // Liverpool's fixtures from ESPN: id, kick-off, home, away, and the full names.
@@ -583,7 +610,7 @@ async function answer(q) {
   if (live) return note("One question at a time. Wait for this answer first.");
   if (!sample) return note("Claude isn't available in this view. Open the page in the Claude app, signed in.");
   const ref = db.collection("msgs").doc(q.id);
-  live = { id: q.id, parts: [] };
+  live = { id: q.id };
   note(null);
   draw();
   try {
@@ -594,7 +621,6 @@ async function answer(q) {
     const result = await sample(prompt(q), {
       cache: false,
       ...(q.web && canSearch && { webSearch: true }),
-      onText({ text }) { live.parts = "LISTEN".startsWith(spoken(text)) || /^LISTEN\s/.test(text) || listening(text) ? [] : toParts(text); draw(); },
     });
     const quiet = listening(result.text);
     const parts = quiet ? [] : toParts(result.text);
@@ -782,9 +808,13 @@ else {
       settled = true;
       clearTimeout(slow);
       if ($("note").textContent.startsWith("The chat is taking")) note(null);
+      arrive(); // what is already there shows at once
       draw(true);
       start();
-    } else draw();
+    } else {
+      if (settled) arrive();
+      draw();
+    }
   }, () => { clearTimeout(slow); note("The chat has disconnected. Reload the page to reconnect."); });
   setInterval(() => { if (!document.hidden && docs.some((m) => m.ask)) draw(); }, 30000); // reveals the button on stuck questions
 }
