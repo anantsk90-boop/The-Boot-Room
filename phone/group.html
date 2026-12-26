@@ -410,9 +410,9 @@ function rows(m, answered) {
   if (!mine) li.append(signed(m.name || "Someone", m.at));
   li.append(String(m.text ?? ""));
   if (m.ask) li.append(el("span", "tag", "Asked the bosses"));
+  if (live?.id === m.id) return [li, ...(live.parts.length ? gafferSays(live.parts) : [el("li", "wait", "Thinking…")])];
   if (!m.ask || answered.has(m.id)) return [li];
 
-  if (live?.id === m.id) return [li, ...(live.parts.length ? gafferSays(live.parts) : [el("li", "wait", "Thinking…")])];
   // Anyone here can fetch an answer that got stuck, for example on a usage limit.
   if (m.failed || Date.now() - m.at > 90000) {
     const wrap = el("li"), b = el("button", "get", "Get the answer with my account");
@@ -479,6 +479,7 @@ function signed(text, at) {
 
 function draw(stick) {
   drawMatch();
+  label();
   const box = $("log"), low = box.scrollHeight - box.scrollTop - box.clientHeight < 90, top = box.scrollTop;
   const answered = new Set(docs.filter((m) => m.gaffer).map((m) => m.to));
   box.replaceChildren(...docs.flatMap((m) => rows(m, answered)));
@@ -514,7 +515,7 @@ function prompt(q) { // without a question, he is starting the conversation
   const unread = past.length - 1 - past.findLastIndex((m) => m.gaffer);
   const chat = past.slice(-Math.min(60, Math.max(24, unread)))
     .map((m) => JSON.stringify({ from: m.gaffer ? "The mentors" : m.name, text: m.text }));
-  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\nWrite the reply.` : OPENER}`;
+  return `${RULES}\n\nReports, as of ${briefing.asOf}:\n${items.join("\n")}\n\nNow: ${new Date().toString()} (UK time ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit" })})\n\nWhat they've learned about the friends so far:\n${JSON.stringify(learned || "nothing yet")}\n\nChat so far, oldest first:\n${chat.join("\n") || "(nothing yet)"}\n\n${q ? `The message to answer:\n${JSON.stringify({ from: q.name, text: q.text })}\n\n${q.forced ? `${JSON.stringify(q.forced)} tapped the button to have this message answered, so reply to it. LISTEN is not a choice this time.\n\n` : ""}Write the reply.` : OPENER}`;
 }
 
 const ERRORS = {
@@ -586,9 +587,31 @@ async function start() {
 
 const webSources = (result) => (result.sources ?? []).slice(0, 5).map((s) => ({ status: "web", source: s.title || s.url, url: s.url, date: null }));
 
+// The message the button would ask about: a question still unanswered, else what somebody said since the last reply.
+function waiting() {
+  const replies = docs.filter((m) => m.gaffer && m.to && !m.quiet), done = new Set(replies.map((m) => m.to));
+  const last = Math.max(0, ...replies.map((m) => m.at));
+  const open = docs.filter((m) => !m.gaffer && !done.has(m.id) && m.at > Date.now() - 864e5).sort((a, b) => b.at - a.at);
+  const seen = new Set(docs.filter((m) => m.quiet).map((m) => m.to));
+  const fresh = open.filter((m) => m.at > last);
+  return open.find((m) => m.ask && !seen.has(m.id)) ?? fresh.find((m) => m.by !== me?.id) ?? fresh[0];
+}
+function label() {
+  const q = me && !$("text").value.trim() && waiting();
+  $("ask").textContent = q && q.by !== me.id ? `Ask for ${String(q.name || "them").slice(0, 12)}` : "Ask the bosses";
+}
+
 let sending = false;
 async function post(ask) {
   const text = $("text").value.trim();
+  // With nothing typed, the button asks for whoever is still waiting.
+  if (ask && !text && !sending) {
+    const q = waiting();
+    if (!q) return note("Type a message first. If somebody else's message has no answer yet, this button can ask that one for them.");
+    opening?.abort();
+    opening = null;
+    return answer({ ...q, web: $("search").checked, forced: me.name });
+  }
   if (!text || sending) return;
   if (!db) return note("The chat isn't connected yet. Check you're signed in to Claude.");
   if (ask && live) return note("One question at a time. Wait for this answer first.");
@@ -639,7 +662,7 @@ $("rename").onclick = () => {
 };
 $("form").onsubmit = (e) => { e.preventDefault(); post(false); };
 $("ask").onclick = () => post(true);
-$("text").oninput = () => store.set(DRAFT, $("text").value);
+$("text").oninput = () => { store.set(DRAFT, $("text").value); label(); };
 $("text").onkeydown = (e) => {
   // On phones Enter adds a line; with a mouse it sends.
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); post(false); }
