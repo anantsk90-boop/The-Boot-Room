@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>The Boot Room</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="setup" hidden>
+    <form id="setup-form">
+      <h1>The Boot Room</h1>
+      <p>In another universe, you're in the first-team group chat. Who are you?</p>
+      <label>Your name in the chat
+        <input id="name" required maxlength="40" autocomplete="nickname">
+      </label>
+      <label>How you got in
+        <select id="role">
+          <option value="A new signing who has just joined the first-team squad">New signing</option>
+          <option value="An academy player just called up to the first team">Academy call-up</option>
+          <option value="A long-standing first-team regular everyone knows well">Been here years</option>
+          <option value="A fan who was added to the group by mistake; nobody has worked it out yet">Fan added by mistake</option>
+          <option value="custom">Something else…</option>
+        </select>
+      </label>
+      <label id="custom-label" hidden>Your story
+        <textarea id="custom" rows="3" maxlength="300" placeholder="e.g. The set-piece coach's nephew, doing work experience"></textarea>
+      </label>
+      <button>Join the group</button>
+      <p class="small">Fan fiction. Every message is made up, and none of it comes from the real players or the club.</p>
+    </form>
+  </main>
+
+  <main id="chat" hidden>
+    <header>
+      <button id="open-info" aria-label="Group info">
+        <span class="avatar group" aria-hidden="true">🥾</span>
+        <span class="title"><strong>First Team 🔴</strong><span id="subtitle"></span></span>
+      </button>
+    </header>
+    <p id="notice" role="status" hidden></p>
+    <ol id="messages" aria-live="polite" aria-label="Messages"></ol>
+    <form id="composer">
+      <div id="quote" hidden><span id="quote-text"></span><button type="button" id="quote-clear" aria-label="Cancel reply">×</button></div>
+      <div id="suggest" hidden></div>
+      <textarea id="input" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea>
+      <button id="send" aria-label="Send">➤</button>
+    </form>
+  </main>
+
+  <dialog id="info">
+    <h2>First Team 🔴</h2>
+    <p class="small">Fan fiction. Every message is made up, and none of it comes from the real players or the club.</p>
+    <label class="check"><input type="checkbox" id="idle"> Let the lads chat when I'm quiet</label>
+    <ul id="members"></ul>
+    <div class="actions"><button id="leave" class="danger">Leave and start again</button><button id="close-info">Close</button></div>
+  </dialog>
+</body>
+</html>

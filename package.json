@@ -1,0 +1,18 @@
+{
+  "name": "the-boot-room",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A fan-fiction group chat simulator: you're in the Liverpool first-team chat.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "zod": "^4.6.7"
+  }
+}
