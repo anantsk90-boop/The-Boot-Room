@@ -66,12 +66,37 @@ ul{list-style:none;margin:0;padding:0}
 ul li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
 #bar{position:sticky;bottom:-20px;background:var(--bg);display:flex;justify-content:space-between;gap:8px;padding:12px 0 20px;margin-bottom:-20px;border-top:1px solid var(--line)}
 #bar button{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:0 18px}
+/* Matchday look: a mown pitch behind the chat, Liverpool red and gold around it */
+:root{--gold:#ffcf33;--turf:light-dark(#2f9e4f,#14532b);--turf2:light-dark(#288c45,#114726);--chalk:light-dark(#ffffff8c,#ffffff38)}
+header{background:repeating-linear-gradient(115deg,#ffffff12 0 14px,#0000 14px 28px),linear-gradient(#c8102e,#9b0a20);position:relative;padding-bottom:20px}
+header::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:repeating-linear-gradient(90deg,var(--gold) 0 22px,#fff 22px 30px,#c8102e 30px 52px,#fff 52px 60px)}
+header svg{width:42px;height:42px;flex:none}
+header button{background:var(--gold);color:#4a0610}
+main{background:radial-gradient(circle at 50% 46%,var(--chalk) 0 5px,#0000 6px),radial-gradient(circle at 50% 46%,#0000 0 87px,var(--chalk) 88px 91px,#0000 92px),linear-gradient(var(--chalk),var(--chalk)) 50% 46%/100% 3px no-repeat,repeating-linear-gradient(var(--turf) 0 64px,var(--turf2) 64px 128px)}
+ol li.me,ol li.them,ol li.gaffer{box-shadow:0 2px 0 #0003,0 3px 10px #0003}
+ol .gaffer{background:#b50d28;color:#fff;--ink:#fff;--soft:#ffdedb;--link:#ffe48a}
+ol .klopp{background:var(--gold);color:#2b1a00;--ink:#2b1a00;--soft:#5a4200;--link:#8c0f1d}
+.gaffer .who,.klopp .who{color:var(--link);font-weight:750}
+ol .wait{align-self:flex-start;background:#0b2a16d9;color:#fff;border-radius:16px;padding:4px 14px;font-size:15px}
+#note{background:var(--gold);color:#2b1a00}
+#form{background:linear-gradient(#9b0a20,#7d0718);border-top:4px solid var(--gold);color:#fff}
+#form textarea{background:#fff;color:#1c1315;border-color:#fff}
+#form textarea::placeholder{color:#6a585b}
+#form #send{background:#fff;color:#8c0f1d;border-color:#fff}
+#form #ask{background:var(--gold);color:#4a0610;border-color:var(--gold)}
+#form .opt input,#form #web input{accent-color:var(--gold)}
+#form :focus-visible{outline-color:#fff}
+#join{flex:none;margin:24px 16px;padding:22px;background:var(--bg);border:0;border-top:8px solid var(--gold);border-radius:20px;box-shadow:0 8px 30px #0005}
+#join h2,#info h2{color:var(--link)}
+#info{border-top:8px solid var(--gold)}
+#info h2:not(:first-child){margin-top:22px}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>The Boot Room</h1><p>Mentors: The Gaffer, Klopp · simulation</p></div>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" stroke="#4a0610" stroke-width="2"/><g fill="#4a0610" stroke="#4a0610" stroke-width="2" stroke-linejoin="round"><path d="m24 15 8.600 6.200-3.300 10.100H18.700l-3.300-10.100z"/><path d="M24 15V6M32.600 21.200l8.500-2.800M29.300 31.300l5.300 7.200M18.700 31.300l-5.300 7.200M15.400 21.200l-8.500-2.800" fill="none"/><path d="m18 3 6 4 6-4zM45 16l-5 2 1 8 5-1zM39 40l-5-2-6 5 5 2zM9 40l5-2 6 5-5 2zM3 16l5 2-1 8-5-1z"/></g></svg>
+    <div><h1>The Boot Room</h1><p>The Gaffer &amp; Klopp, simulated</p></div>
     <claude-share></claude-share><button id="open">Info</button>
   </header>
   <form id="join" hidden>
@@ -271,7 +296,7 @@ const gafferSays = (parts) => parts.map((p, i) => {
 });
 
 // Each person keeps one colour, the same on everybody's screen.
-const COLOURS = ["#1f5fa8", "#1d7346", "#6a3fa0", "#97480f", "#0f6b75", "#a02d6b"];
+const COLOURS = ["#1747a6", "#7a1f8f", "#22303c", "#0b6470", "#94401a", "#a01e5c"];
 function colour(id) {
   const people = [...new Set([...docs.filter((m) => !m.gaffer).map((m) => String(m.by)), String(id)])].sort();
   return COLOURS[people.indexOf(String(id)) % COLOURS.length];
